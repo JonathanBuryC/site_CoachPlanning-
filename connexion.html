@@ -163,6 +163,8 @@ function fini(titre, texte) {
 onglets.forEach((o) => o.addEventListener('click', () => choisir(o.dataset.mode)));
 form.role.forEach((r) => r.addEventListener('change', majRole));
 
+// Arrivée depuis l'espace coach sans session : on le dit.
+if (params.get('suite') === 'espace') $('[data-sous]').textContent = 'Connecte-toi pour ouvrir ton espace coach.';
 // Arrivée depuis la vitrine : ?code=XXXXXX (coaché) ou ?role=coach.
 if (params.get('code')) { $('#code').value = params.get('code').toUpperCase().slice(0, 6); choisir('inscription'); }
 if (params.get('role') === 'coach') { form.role.value = 'coach'; choisir('inscription'); }
@@ -191,18 +193,18 @@ form.addEventListener('submit', async (e) => {
       const role = form.role.value;
       const { data, error } = await sb.auth.signUp({ email, password: mdp, options: { data: { role, full_name: nom, invite_code: role === 'client' ? code : '' } } });
       if (error) throw error;
-      if (!data.session) return fini('Vérifie tes emails.', 'Clique sur le lien reçu pour activer ton compte, puis connecte-toi dans l’app CoachPlanning.');
-      return fini('Compte créé.', role === 'coach'
-        ? 'Ton espace coach est prêt dans l’app CoachPlanning. Ton code d’invitation y est affiché : partage-le à tes coachés.'
-        : 'Ouvre l’app CoachPlanning et connecte-toi avec ces identifiants : ton programme t’y attend.');
+      if (!data.session) return fini('Vérifie tes emails.', role === 'coach'
+        ? 'Clique sur le lien reçu pour activer ton compte, puis connecte-toi ici pour ouvrir ton espace coach.'
+        : 'Clique sur le lien reçu pour activer ton compte, puis connecte-toi dans l’app CoachPlanning.');
+      if (role === 'coach') return location.assign('espace.html');
+      return fini('Compte créé.', 'Ouvre l’app CoachPlanning et connecte-toi avec ces identifiants : ton programme t’y attend.');
     }
     const { data, error } = await sb.auth.signInWithPassword({ email, password: mdp });
     if (error) throw error;
     const { data: profil } = await sb.from('profiles').select('role, full_name').eq('id', data.user.id).single();
+    if (profil?.role === 'coach') return location.assign('espace.html');
     const prenom = (profil?.full_name || '').split(' ')[0];
-    fini(`Bonjour${prenom ? ' ' + prenom : ''}.`, profil?.role === 'coach'
-      ? 'Tu es connecté. Tes coachés, programmes, agenda et messages sont dans l’app CoachPlanning.'
-      : 'Tu es connecté. Ton programme, ton calendrier et tes messages sont dans l’app CoachPlanning.');
+    fini(`Bonjour${prenom ? ' ' + prenom : ''}.`, 'Tu es connecté. Ton programme, ton calendrier et tes messages sont dans l’app CoachPlanning.');
   } catch (err) {
     const m = String(err?.message || err);
     montrerErreur(/invalid login/i.test(m) ? 'Email ou mot de passe incorrect.'

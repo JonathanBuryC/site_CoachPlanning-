@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Espace coach · CoachPlanning</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<link rel="icon" type="image/svg+xml" href="images/icone.svg">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preload" href="polices/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-display:swap;src:url("polices/archivo-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-display:swap;src:url("polices/archivo-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Même monde que la maquette validée de la vitrine : menu encre, fond Studio, orange pour l'action, bleu pour les séances avec le coach. */
+:root{--fond:#FAFAF8;--blanc:#FFFFFF;--encre:#121212;--texte2:#4A4A47;--discret:#5F5F5F;--filet:#E3E3DE;--gris:#EFEFEC;
+  --orange:#FF5B1F;--orange-texte:#B83C0C;--orange-pale:#FFF0E9;--bleu:#3B5BFF;--bleu-texte:#2B46D6;--bleu-pale:#EDF0FF;--rouge:#B3261E;--vert:#1E7B45}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 15px/1.5 "Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+::selection{background:var(--orange);color:#fff}
+:focus-visible{outline:2px solid var(--encre);outline-offset:2px;border-radius:6px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-underline-offset:3px}
+.tab{font-variant-numeric:tabular-nums}
+.icone{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cache{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Cadre ---------- */
+.app{display:flex;min-height:100%}
+.menu{width:220px;flex:none;background:var(--encre);color:#F4F4F1;padding:18px 12px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh}
+.marque{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.01em;padding:4px 10px 16px;text-decoration:none;color:#fff}
+.marque img{width:26px;height:26px;border-radius:7px}
+.menu a.m{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;color:#B4B5BB;font-weight:600;text-decoration:none;min-height:42px}
+.menu a.m svg{font-size:17px}
+.menu a.m:hover{color:#fff;background:rgba(255,255,255,.06)}
+.menu a.m[aria-current="page"]{background:rgba(255,255,255,.1);color:#fff}
+.menu a.m[aria-current="page"] svg{color:var(--orange)}
+.menu a.m em{margin-left:auto;font-style:normal;background:var(--orange);color:#121212;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px}
+.code-c{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding:14px 10px 4px;font-size:12px;color:#B4B5BB;display:flex;flex-direction:column;gap:8px}
+.code-c b{display:block;color:var(--orange);font-size:19px;letter-spacing:.18em}
+.lien-clair{background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:7px 10px;font-weight:700;font-size:12px;cursor:pointer;text-align:left}
+.lien-clair:hover{border-color:#fff}
+main{flex:1;min-width:0;padding:26px 28px 60px;display:flex;flex-direction:column;gap:16px}
+.tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tete h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.03em;font-weight:800}
+.tete p{margin:2px 0 0;color:var(--discret)}
+
+/* ---------- Éléments ---------- */
+.carte{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--discret);font-weight:700;margin:0}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border-radius:11px;border:0;background:var(--encre);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.bouton:hover{background:#2A2A2A}
+.bouton[disabled]{opacity:.45;cursor:default}
+.bouton.clair{background:transparent;color:var(--encre);box-shadow:inset 0 0 0 1.5px var(--filet)}
+.bouton.clair:hover{box-shadow:inset 0 0 0 1.5px var(--encre)}
+.bouton.danger{background:transparent;color:var(--rouge);box-shadow:inset 0 0 0 1.5px #F0C9C5}
+.bouton.petit{min-height:34px;padding:0 11px;font-size:13px;border-radius:9px}
+.champ{display:flex;flex-direction:column;gap:5px}
+.champ>span{font-size:13px;font-weight:600}
+input[type=text],input[type=number],input[type=date],input[type=time],input[type=search],select,textarea{min-height:42px;border:1.5px solid var(--filet);border-radius:10px;background:var(--blanc);padding:0 11px;width:100%}
+textarea{padding:9px 11px;resize:vertical;min-height:80px;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--encre)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:7px 13px;border-radius:99px;border:1.5px solid var(--filet);background:var(--blanc);font-weight:600;font-size:13px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--encre);border-color:var(--encre);color:#fff}
+.onglets{display:flex;background:var(--gris);border-radius:11px;padding:3px}
+.onglets button{flex:1;border:0;background:transparent;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--discret);cursor:pointer;min-height:36px}
+.onglets button[aria-selected="true"]{background:var(--blanc);color:var(--encre);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gris);font-size:11px;font-weight:800;flex:none}
+.av.grand{width:46px;height:46px;font-size:15px;background:var(--encre);color:#fff}
+.pastille{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--gris)}
+.pastille.o{background:var(--orange-pale);color:var(--orange-texte)}
+.pastille.b{background:var(--bleu-pale);color:var(--bleu-texte)}
+.discret{color:var(--discret)}
+.petit-texte{font-size:13px}
+.vide{border:1.5px dashed var(--filet);border-radius:16px;padding:22px;color:var(--texte2);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.vide b{color:var(--encre)}
+.ligne{display:flex;align-items:center;gap:10px}
+.entre{justify-content:space-between}
+.alerte{border-radius:12px;padding:12px 14px;font-weight:600;background:#FBEAE8;color:var(--rouge)}
+.info{border-radius:12px;padding:12px 14px;background:var(--gris)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:9}
+
+/* ---------- Coachés ---------- */
+.deux{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.table{background:var(--blanc);border:1px solid var(--filet);border-radius:16px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--discret);padding:11px 12px;border-bottom:1px solid var(--filet);font-weight:700;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--filet);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#FBFBF9}
+tbody tr[aria-selected="true"] td{background:var(--orange-pale)}
+td .nom{display:flex;align-items:center;gap:9px;font-weight:700}
+.panneau{position:sticky;top:20px}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tuile{background:var(--fond);border:1px solid var(--filet);border-radius:12px;padding:10px;text-align:center}
+.tuile b{display:block;font-size:17px}
+.tuile span{font-size:11px;color:var(--discret)}
+.graph svg{display:block;width:100%;height:auto}
+.semaine{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:92px}
+.semaine div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:11px;color:var(--discret)}
+.semaine i{display:block;width:100%;border-radius:6px;background:var(--gris)}
+.semaine i.ok{background:var(--orange)}
+.semaine i.moyen{background:#FFB48F}
+.semaine .coche{color:var(--bleu-texte);height:14px}
+details.seance{border-top:1px solid var(--filet);padding:9px 0}
+details.seance:first-of-type{border-top:0}
+details.seance summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none}
+details.seance summary::-webkit-details-marker{display:none}
+details.seance summary::after{content:"+";color:var(--discret);font-weight:800}
+details.seance[open] summary::after{content:"−"}
+details.seance ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px}
+
+/* ---------- Messages ---------- */
+.messagerie{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;min-height:calc(100vh - 140px)}
+.fils{display:flex;flex-direction:column;background:var(--blanc);border:1px solid var(--filet);border-radius:16px;overflow:auto;max-height:calc(100vh - 140px)}
+.fils a{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--filet);text-decoration:none;align-items:center}
+.fils a[aria-current="true"]{background:var(--orange-pale)}
+.fils a div{min-width:0;flex:1}
+.fils a small{display:block;color:var(--discret);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fil{display:flex;flex-direction:column;background:var(--blanc);border:1px solid var(--filet);border-radius:16px;min-height:0;max-height:calc(100vh - 140px)}
+.bulles{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column-reverse;gap:8px}
+.bulle{max-width:72%;padding:9px 13px;border-radius:16px;background:var(--gris);overflow-wrap:anywhere;align-self:flex-start}
+.bulle .texte{white-space:pre-wrap}
+.bulle.moi{background:var(--encre);color:#fff;align-self:flex-end}
+.bulle time{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.bulle img{display:block;max-width:240px;border-radius:12px;margin-bottom:6px}
+.bulle .seance-liee{font-weight:700;color:var(--bleu-texte)}
+.bulle.moi .seance-liee{color:#C9D0FF}
+.ecrire{display:flex;gap:8px;padding:12px;border-top:1px solid var(--filet)}
+.ecrire textarea{min-height:44px;height:44px}
+
+/* ---------- Programmes ---------- */
+.liste-prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.liste-prog a{text-decoration:none}
+.liste-prog a:hover .carte{border-color:var(--encre)}
+.jour{border:1px solid var(--filet);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--fond)}
+.exos{width:100%}
+.exos td,.exos th{padding:6px 6px;border-bottom:1px solid var(--filet);white-space:normal;vertical-align:middle}
+.exos tbody tr{cursor:default}
+.exos tbody tr:hover td{background:transparent}
+.exos input{min-height:36px}
+.exos .num{width:80px}
+.exos .actions{white-space:nowrap;text-align:right}
+.icone-bouton{border:0;background:transparent;width:32px;height:32px;border-radius:8px;cursor:pointer;display:inline-grid;place-items:center;color:var(--discret)}
+.icone-bouton:hover{background:var(--gris);color:var(--encre)}
+.coches{display:flex;flex-wrap:wrap;gap:8px}
+.coches label{display:flex;align-items:center;gap:7px;border:1.5px solid var(--filet);border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.coches label:has(input:checked){background:var(--encre);border-color:var(--encre);color:#fff}
+.coches input{position:absolute;opacity:0;pointer-events:none}
+.coches label:has(input:focus-visible){outline:2px solid var(--encre);outline-offset:2px}
+
+/* ---------- Agenda ---------- */
+.agenda{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.jour-agenda h3{margin:0 0 6px;font-size:14px}
+.jour-agenda h3::first-letter{text-transform:uppercase}
+.rdv{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--filet)}
+.rdv:first-of-type{border-top:0}
+.rdv .heure{font-weight:800;color:var(--bleu-texte);width:52px}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ---------- Petits écrans : menu en haut, panneaux empilés ---------- */
+@media (max-width:980px){
+  .deux,.agenda{grid-template-columns:minmax(0,1fr)}
+  .panneau{position:static}
+}
+@media (max-width:760px){
+  .app{flex-direction:column}
+  .menu{width:auto;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}
+  .marque{padding:4px 8px}
+  .menu a.m{padding:8px;font-size:0;gap:0}
+  .menu a.m svg{font-size:20px}
+  .menu a.m em{font-size:10px;margin-left:2px}
+  .code-c{width:100%;margin:6px 0 0;border:0;padding:0 4px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px}
+  .code-c span{display:none}
+  .code-c div{margin-right:auto}
+  .tuiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .code-c b{font-size:15px}
+  main{padding:18px 14px 50px}
+  .messagerie{grid-template-columns:minmax(0,1fr)}
+  .exos thead{display:none}
+  .exos,.exos tbody{display:block}
+  .exos tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;border-bottom:1px solid var(--filet)}
+  .exos tr:last-child{border-bottom:0}
+  .exos td{border:0;padding:0;width:auto}
+  .exos td:first-child,.exos td:nth-child(4){grid-column:1 / -1}
+  .exos .actions{grid-column:1 / -1;text-align:right}
+  .messagerie.ouvert .fils{display:none}
+  .messagerie:not(.ouvert) .fil{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-groupe" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-sortie" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+  <symbol id="i-haut" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-bas" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
+
+<div class="app">
+  <nav class="menu" aria-label="Espace coach">
+    <a class="marque" href="./"><img src="images/icone.svg" alt="" width="26" height="26">CoachPlanning</a>
+    <a class="m" href="#coaches"><svg class="icone"><use href="#i-groupe"/></svg>Coachés</a>
+    <a class="m" href="#messages"><svg class="icone"><use href="#i-message"/></svg>Messages<em class="cache" data-non-lus></em></a>
+    <a class="m" href="#programmes"><svg class="icone"><use href="#i-liste"/></svg>Programmes</a>
+    <a class="m" href="#agenda"><svg class="icone"><use href="#i-calendrier"/></svg>Agenda</a>
+    <div class="code-c">
+      <div><span>Code d’invitation</span><b class="tab" data-code>······</b></div>
+      <button type="button" class="lien-clair" data-action="copier-lien">Copier le lien d’invitation</button>
+      <button type="button" class="lien-clair" data-action="sortir"><svg class="icone" style="vertical-align:-2px"><use href="#i-sortie"/></svg> Se déconnecter</button>
+    </div>
+  </nav>
+  <main id="vue" tabindex="-1"><p class="discret">Chargement…</p></main>
+</div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+// ============================================================================================
+// Espace coach : même base que l'app (Supabase), mêmes règles. Le coach voit les séances, les
+// totaux du jour, le poids et les messages de ses coachés ; jamais leurs repas (la base les refuse).
+// Tout texte venant d'un utilisateur passe par esc() avant d'entrer dans le HTML.
+// ============================================================================================
+const cfg = window.COACHPLANNING_CONFIG || {};
+const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+const $ = (s, r = document) => r.querySelector(s);
+const vue = $('#vue');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ico = (id) => `<svg class="icone"><use href="#i-${id}"/></svg>`;
+async function q(p) { const { data, error } = await p; if (error) throw new Error(error.message); return data; }
+
+// ---------- Dates et calculs (mêmes règles que l'app : src/domain/coach.ts) ----------
+const D = 864e5;
+const dayKey = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const monday = (now = new Date()) => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+const proteinOk = (s) => s.protein_target > 0 && s.protein >= s.protein_target * 0.9;
+const kcalOk = (s) => s.kcal_target > 0 && Math.abs(s.kcal - s.kcal_target) <= s.kcal_target * 0.1;
+function nutritionWeek(stats) {
+  const keys = new Set(Array.from({ length: 7 }, (_, i) => dayKey(addDays(new Date(), -(i + 1)))));
+  const w = stats.filter((s) => keys.has(s.day) && Number(s.kcal) > 0);
+  return { logged: w.length, protein: w.filter(proteinOk).length, kcal: w.filter(kcalOk).length };
+}
+const nf = (n, d = 0) => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: d });
+const dateCourte = (x) => new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const jourLong = (x) => new Date(x).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const hhmm = (x) => new Date(x).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const initiales = (n) => String(n || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase() ?? '').join('') || '?';
+const GOALS = [['seche', 'Sèche'], ['maintien', 'Maintien'], ['prise', 'Prise de muscle']];
+const goalLabel = (g) => GOALS.find(([k]) => k === g)?.[1] ?? g;
+const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const depuis = (iso) => { if (!iso) return '—'; const n = Math.floor((Date.now() - new Date(iso).setHours(0, 0, 0, 0)) / D); return n <= 0 ? 'Aujourd’hui' : n === 1 ? 'Hier' : `Il y a ${n} j`; };
+
+/** Besoins (Mifflin-St Jeor), comme src/domain/nutrition.ts. */
+function needs(p) {
+  const w = Number(p.weight_kg), bmr = 10 * w + 6.25 * Number(p.height_cm) - 5 * Number(p.age) + (p.sex === 'h' ? 5 : -161);
+  const tdee = bmr * (1.2 + 0.0875 * Math.min(Math.max(Number(p.sessions_per_week), 0), 6));
+  const auto = Math.round((tdee + { seche: -400, maintien: 0, prise: 250 }[p.goal]) / 50) * 50;
+  const perKg = p.protein_per_kg != null ? Number(p.protein_per_kg) : { seche: 2, maintien: 1.8, prise: 1.8 }[p.goal];
+  return { auto, perKg, kcal: p.kcal_target ?? auto, p: Math.round(w * perKg) };
+}
+
+/** Courbe lissée monotone (comme src/domain/stats.ts) : passe par chaque point sans dépasser. */
+function smoothPath(p) {
+  if (p.length < 2) return p.length ? `M${p[0].x},${p[0].y}` : '';
+  const n = p.length, d = p.slice(1).map((q, i) => (q.y - p[i].y) / Math.max(q.x - p[i].x, 1e-9));
+  const m = p.map((_, i) => (i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2));
+  for (let i = 0; i < n - 1; i++) {
+    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;
+    if (s > 9) { const k = 3 / Math.sqrt(s); m[i] = k * a * d[i]; m[i + 1] = k * b * d[i]; }
+  }
+  let o = `M${p[0].x},${p[0].y}`;
+  for (let i = 0; i < n - 1; i++) { const h = (p[i + 1].x - p[i].x) / 3; o += `C${p[i].x + h},${p[i].y + m[i] * h} ${p[i + 1].x - h},${p[i + 1].y - m[i + 1] * h} ${p[i + 1].x},${p[i + 1].y}`; }
+  return o;
+}
+
+/** Ancien format (sets + reps unique, jours sans weekdays) -> format actuel, comme normalizeDays dans l'app. */
+const normaliser = (p) => ({ ...p, days: (Array.isArray(p.days) ? p.days : []).map((d) => ({
+  ...d, name: String(d?.name ?? 'Séance'),
+  weekdays: Array.isArray(d?.weekdays) ? d.weekdays.filter((x) => Number.isInteger(x) && x >= 0 && x <= 6) : [],
+  exercises: (Array.isArray(d?.exercises) ? d.exercises : []).map((e) => ({
+    ...e, name: e?.name ?? 'Exercice', rest: e?.rest ?? 90,
+    reps: Array.isArray(e?.reps) ? e.reps.map(String) : Array.from({ length: Math.max(1, e?.sets ?? 3) }, () => String(e?.reps ?? '8-12')),
+  })),
+})) });
+
+// ---------- État ----------
+const S = { moi: null, clients: [], programmes: [], assignations: [], seances: [], stats: [], poids: [], messages: [], rdv: [] };
+let brouillon = null;     // programme en cours d'édition
+let selection = null;     // coaché ouvert dans le panneau
+let ongletPanneau = 'suivi';
+let rdvEdite = null;      // séance avec le coach en cours de modification
+
+async function charger() {
+  const moi = S.moi.id;
+  const [clients, programmes, assignations, seances, stats, poids, messages, rdv] = await Promise.all([
+    q(sb.from('profiles').select('*').eq('coach_id', moi).order('full_name')),
+    q(sb.from('programs').select('*').eq('coach_id', moi).order('updated_at', { ascending: false })),
+    q(sb.from('assignments').select('*')),
+    q(sb.from('workouts').select('id, client_id, started_at, day_name, minutes, volume, sets').gte('started_at', addDays(new Date(), -90).toISOString()).order('started_at', { ascending: false }).limit(1000)),
+    q(sb.from('day_stats').select('*').gte('day', dayKey(addDays(new Date(), -8)))),
+    q(sb.from('weights').select('*').order('measured_on', { ascending: false }).limit(2000)),
+    q(sb.from('messages').select('*').eq('coach_id', moi).order('created_at', { ascending: false }).limit(800)),
+    q(sb.from('appointments').select('*').gte('starts_at', addDays(new Date(), -1).toISOString()).order('starts_at').limit(300)),
+  ]);
+  Object.assign(S, { clients, programmes: programmes.map(normaliser), assignations, seances, stats, poids: poids.sort((a, b) => a.measured_on.localeCompare(b.measured_on)), messages, rdv });
+  const nonLus = messages.filter((m) => m.sender_id !== moi && !m.read_at).length;
+  const em = $('[data-non-lus]');
+  em.textContent = nonLus; em.classList.toggle('cache', !nonLus);
+}
+
+function toast(t) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = t;
+  document.body.append(el); setTimeout(() => el.remove(), 2200);
+}
+const erreur = (e) => toast(`Erreur : ${e?.message ?? e}`);
+
+// ============================================================================================
+// Routage : #coaches[/id] · #messages[/id] · #programmes[/id|new] · #agenda
+// ============================================================================================
+function route() {
+  const [page = 'coaches', id = null] = location.hash.slice(1).split('/');
+  document.querySelectorAll('.menu a.m').forEach((a) => { if (a.getAttribute('href') === `#${page}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (page !== 'programmes' || !id) brouillon = null; // quitter l'éditeur abandonne le brouillon
+  if (page !== 'agenda') rdvEdite = null;
+  if (page === 'messages') return vueMessages(id);
+  if (page === 'programmes') return id ? vueProgramme(id) : vueProgrammes();
+  if (page === 'agenda') return vueAgenda(id);
+  selection = id ?? selection;
+  return vueCoaches();
+}
+
+// ============================================================================================
+// Coachés : tableau + panneau (Suivi, Réglages, Programme)
+// ============================================================================================
+function ligneCoache(c) {
+  const mes = S.seances.filter((w) => w.client_id === c.id);
+  const semaine = mes.filter((w) => new Date(w.started_at) >= monday()).length;
+  const prog = programmeDe(c.id);
+  const prevues = prog ? prog.days.reduce((n, d) => n + (d.weekdays?.length ?? 0), 0) : 0;
+  const nut = nutritionWeek(S.stats.filter((s) => s.client_id === c.id));
+  const p = S.poids.filter((w) => w.client_id === c.id);
+  const nonLus = S.messages.filter((m) => m.client_id === c.id && m.sender_id === c.id && !m.read_at).length;
+  return `<tr data-coache="${esc(c.id)}" aria-selected="${c.id === selection}" tabindex="0">
+    <td><span class="nom"><span class="av">${esc(initiales(c.full_name))}</span>${esc(c.full_name || 'Sans nom')}${nonLus ? ` <span class="pastille o">${nonLus}</span>` : ''}</span></td>
+    <td>${esc(goalLabel(c.goal))}</td>
+    <td>${semaine}${prevues ? ` / ${prevues}` : ''}</td>
+    <td>${nut.logged ? `${nut.protein} / 7 j` : '<span class="discret">—</span>'}</td>
+    <td>${p.length ? `${nf(p[p.length - 1].kg, 1)} kg` : `<span class="discret">${nf(c.weight_kg, 1)} kg</span>`}</td>
+    <td>${esc(depuis(mes[0]?.started_at))}</td>
+  </tr>`;
+}
+const programmeDe = (clientId) => {
+  const a = S.assignations.find((x) => x.client_id === clientId);
+  return a ? S.programmes.find((p) => p.id === a.program_id) : null;
+};
+
+function vueCoaches() {
+  if (selection && !S.clients.some((c) => c.id === selection)) selection = null;
+  if (!selection && S.clients.length) selection = S.clients[0].id;
+  vue.innerHTML = `
+    <div class="tete"><div><h1>Coachés</h1><p>${esc(jourLong(new Date()))} · ${S.clients.length} coaché${S.clients.length > 1 ? 's' : ''}</p></div></div>
+    ${S.clients.length ? `
+    <div class="deux">
+      <div class="table"><table>
+        <thead><tr><th>Coaché</th><th>Objectif</th><th>Séances</th><th>Protéines</th><th>Poids</th><th>Dernière</th></tr></thead>
+        <tbody>${S.clients.map(ligneCoache).join('')}</tbody>
+      </table></div>
+      <aside class="carte panneau" data-panneau aria-live="polite"></aside>
+    </div>` : `
+    <div class="vide"><b>Aucun coaché pour l’instant.</b>Partage ton code d’invitation : tes clients l’entrent à l’inscription et apparaissent ici.
+      <button class="bouton" data-action="copier-lien">Copier le lien d’invitation</button></div>`}`;
+  panneau();
+}
+
+function panneau() {
+  const el = $('[data-panneau]');
+  const c = S.clients.find((x) => x.id === selection);
+  if (!el || !c) return;
+  el.innerHTML = `
+    <div class="ligne"><span class="av grand">${esc(initiales(c.full_name))}</span><div style="flex:1;min-width:0">
+      <b style="font-size:18px">${esc(c.full_name)}</b>
+      <div class="discret petit-texte">${esc(goalLabel(c.goal))} · ${esc(c.age)} ans · ${nf(c.height_cm)} cm</div></div></div>
+    <div class="ligne"><a class="bouton petit" href="#messages/${esc(c.id)}">Message</a><a class="bouton petit clair" href="#agenda/${esc(c.id)}">Planifier une séance</a></div>
+    <div class="onglets" role="tablist" aria-label="Fiche du coaché">
+      ${[['suivi', 'Suivi'], ['reglages', 'Réglages'], ['programme', 'Programme']].map(([k, l]) => `<button role="tab" aria-selected="${ongletPanneau === k}" data-onglet="${k}">${l}</button>`).join('')}
+    </div>
+    <div data-contenu></div>`;
+  const zone = $('[data-contenu]', el);
+  if (ongletPanneau === 'suivi') zone.innerHTML = suivi(c);
+  if (ongletPanneau === 'reglages') { zone.innerHTML = reglages(c); chargerNote(c.id); }
+  if (ongletPanneau === 'programme') zone.innerHTML = ongletProgramme(c);
+}
+
+function suivi(c) {
+  const mes = S.seances.filter((w) => w.client_id === c.id);
+  const semaine = mes.filter((w) => new Date(w.started_at) >= monday()).length;
+  const nut = nutritionWeek(S.stats.filter((s) => s.client_id === c.id));
+  const p = S.poids.filter((w) => w.client_id === c.id && new Date(w.measured_on) >= addDays(new Date(), -90));
+  const n = needs(c);
+  const jours = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
+  return `<div style="display:flex;flex-direction:column;gap:14px">
+    <div class="tuiles">
+      <div class="tuile"><b class="tab">${semaine}</b><span>séances cette sem.</span></div>
+      <div class="tuile"><b class="tab">${nut.logged ? `${nut.protein}/7` : '—'}</b><span>jours protéines</span></div>
+      <div class="tuile"><b class="tab">${p.length ? nf(p[p.length - 1].kg, 1) : nf(c.weight_kg, 1)}</b><span>kg</span></div>
+    </div>
+    <div><p class="l">Poids · 3 mois</p>${courbePoids(p)}</div>
+    <div><div class="ligne entre"><p class="l">Nutrition · 7 jours</p><span class="discret petit-texte">objectif ${nf(n.kcal)} kcal · ${n.p} g P</span></div>
+      <div class="semaine" role="img" aria-label="Calories et protéines des 7 derniers jours">${jours.map((d) => {
+        const s = S.stats.find((x) => x.client_id === c.id && x.day === dayKey(d) && Number(x.kcal) > 0);
+        const h = s ? Math.max(6, Math.min(1.25, s.kcal / Math.max(1, s.kcal_target)) * 56) : 3;
+        return `<div title="${s ? `${nf(s.kcal)} kcal · ${nf(s.protein)} g de protéines` : 'non noté'}"><b class="coche">${s && proteinOk(s) ? '✓' : ''}</b><i class="${s ? (kcalOk(s) ? 'ok' : 'moyen') : ''}" style="height:${h}px"></i>${esc(d.toLocaleDateString('fr-FR', { weekday: 'narrow' }))}</div>`;
+      }).join('')}</div>
+      <p class="discret petit-texte" style="margin:6px 0 0">Barre orange : calories dans la cible. ✓ : protéines atteintes. Il partage ses totaux, jamais ses repas.</p></div>
+    <div><p class="l">Dernières séances</p>${mes.length ? mes.slice(0, 8).map((w) => `
+      <details class="seance"><summary><span><b>${esc(w.day_name)}</b> <span class="discret petit-texte">${esc(dateCourte(w.started_at))} · ${nf(w.minutes)} min</span></span><span class="discret petit-texte">${nf(Number(w.volume) / 1000, 1)} t</span></summary>
+        <ul>${Object.entries(w.sets || {}).map(([nom, series]) => `<li><b>${esc(nom)}</b> <span class="discret">${(series || []).map((s) => `${nf(s.kg, 1)} × ${nf(s.reps)}`).join(' · ')}</span></li>`).join('')}</ul></details>`).join('')
+      : '<p class="discret petit-texte" style="margin:0">Aucune séance validée sur les 3 derniers mois.</p>'}</div>
+  </div>`;
+}
+
+function courbePoids(pts) {
+  if (pts.length < 2) return '<p class="discret petit-texte" style="margin:0">Pas encore assez de pesées pour tracer une courbe.</p>';
+  const W = 320, H = 110, xs = pts.map((p) => new Date(p.measured_on).getTime()), ys = pts.map((p) => Number(p.kg));
+  let lo = Math.min(...ys), hi = Math.max(...ys); if (hi - lo < 1) { lo -= 0.5; hi += 0.5; }
+  const x0 = xs[0], x1 = Math.max(xs[xs.length - 1], x0 + D);
+  const X = (x) => 4 + ((x - x0) / (x1 - x0)) * (W - 48), Y = (y) => 8 + (1 - (y - lo) / (hi - lo)) * (H - 28);
+  const p = xs.map((x, i) => ({ x: +X(x).toFixed(1), y: +Y(ys[i]).toFixed(1) }));
+  const d = smoothPath(p), dernier = p[p.length - 1];
+  return `<div class="graph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Poids de ${nf(ys[0], 1)} à ${nf(ys[ys.length - 1], 1)} kg">
+    <defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5B1F" stop-opacity=".28"/><stop offset="1" stop-color="#FF5B1F" stop-opacity="0"/></linearGradient></defs>
+    ${[hi, (lo + hi) / 2, lo].map((v) => `<line x1="0" x2="${W - 44}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E3E3DE" stroke-dasharray="${v === lo ? '' : '2 5'}"/><text x="${W - 38}" y="${Y(v) + 4}" font-size="10" fill="#5F5F5F">${nf(v, 1)}</text>`).join('')}
+    <path d="${d}L${dernier.x},${H - 20}L${p[0].x},${H - 20}Z" fill="url(#gp)"/>
+    <path d="${d}" fill="none" stroke="#FF5B1F" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="${dernier.x}" cy="${dernier.y}" r="4.5" fill="#FF5B1F" stroke="#fff" stroke-width="2"/>
+    <text x="4" y="${H - 4}" font-size="10" fill="#5F5F5F">${esc(dateCourte(x0))}</text><text x="${W - 48}" y="${H - 4}" font-size="10" fill="#5F5F5F" text-anchor="end">${esc(dateCourte(xs[xs.length - 1]))}</text>
+  </svg></div>`;
+}
+
+function reglages(c) {
+  const n = needs(c);
+  return `<form data-form="reglages" style="display:flex;flex-direction:column;gap:14px" novalidate>
+    <div><p class="l">Objectif</p><div class="seg">${GOALS.map(([k, l]) => `<button type="button" data-goal="${k}" aria-pressed="${c.goal === k}">${l}</button>`).join('')}</div></div>
+    <label class="champ"><span>Calories par jour</span><input type="number" name="kcal" min="800" max="6000" step="50" value="${c.kcal_target ?? ''}" placeholder="Auto · ${n.auto}"></label>
+    <label class="champ"><span>Protéines (g par kg)</span><input type="number" name="perkg" min="0.8" max="3.5" step="0.1" value="${c.protein_per_kg ?? ''}" placeholder="Auto · ${String(n.perKg).replace('.', ',')}"></label>
+    <p class="discret petit-texte" style="margin:-4px 0 0">Objectif du jour : <b>${nf(n.kcal)} kcal</b> et <b>${n.p} g</b> de protéines. Laisse vide pour le calcul automatique. Ton coaché le voit dans son app.</p>
+    <button class="bouton" type="submit">Enregistrer</button>
+    <div class="champ"><span class="ligne" style="gap:6px">${ico('cadenas')} Note privée</span>
+      <textarea data-note maxlength="4000" placeholder="Blessures, préférences, contexte… Visible par toi seulement."></textarea>
+      <small class="discret" data-note-etat>Enregistrée quand tu quittes le champ.</small></div>
+  </form>`;
+}
+
+async function chargerNote(id) {
+  try {
+    const r = await q(sb.from('coach_notes').select('note').eq('client_id', id).maybeSingle());
+    const t = $('[data-note]'); if (t && selection === id) t.value = r?.note ?? '';
+  } catch (e) { erreur(e); }
+}
+
+function ongletProgramme(c) {
+  const actuel = programmeDe(c.id);
+  if (!S.programmes.length) return `<div class="vide"><b>Aucun programme.</b>Crée ton premier programme, puis donne-le à ${esc(c.full_name.split(' ')[0])}.<a class="bouton" href="#programmes/new">Créer un programme</a></div>`;
+  return `<div style="display:flex;flex-direction:column;gap:12px">
+    ${actuel ? `<div class="info"><b>${esc(actuel.name)}</b><div class="discret petit-texte">${actuel.days.length} séance${actuel.days.length > 1 ? 's' : ''} · ${actuel.weeks} semaines · depuis le ${esc(dateCourte(S.assignations.find((a) => a.client_id === c.id).start_date))}</div></div>` : '<p class="discret" style="margin:0">Aucun programme pour l’instant.</p>'}
+    <p class="l">Donner un programme</p>
+    <div class="seg">${S.programmes.map((p) => `<button type="button" data-assigner="${esc(p.id)}" aria-pressed="${p.id === actuel?.id}">${esc(p.name)}</button>`).join('')}</div>
+    <div class="ligne">${actuel ? `<a class="bouton petit clair" href="#programmes/${esc(actuel.id)}">Modifier ${esc(actuel.name)}</a><button class="bouton petit danger" data-action="retirer-programme">Retirer</button>` : ''}</div>
+    <p class="discret petit-texte" style="margin:0">Le coaché voit le changement aussitôt dans son app.</p>
+  </div>`;
+}
+
+// ============================================================================================
+// Messages
+// ============================================================================================
+async function vueMessages(id) {
+  const moi = S.moi.id;
+  const fils = S.clients.map((c) => {
+    const ms = S.messages.filter((m) => m.client_id === c.id);
+    return { c, dernier: ms[0], nonLus: ms.filter((m) => m.sender_id !== moi && !m.read_at).length };
+  }).sort((a, b) => (b.dernier?.created_at ?? '').localeCompare(a.dernier?.created_at ?? ''));
+  const c = S.clients.find((x) => x.id === id);
+  vue.innerHTML = `
+    <div class="tete"><div><h1>Messages</h1><p>Un fil par coaché.</p></div></div>
+    ${S.clients.length ? `<div class="messagerie ${c ? 'ouvert' : ''}">
+      <nav class="fils" aria-label="Fils de discussion">${fils.map(({ c: x, dernier, nonLus }) => `
+        <a href="#messages/${esc(x.id)}" aria-current="${x.id === id}"><span class="av">${esc(initiales(x.full_name))}</span>
+          <div><b>${esc(x.full_name)}</b><small>${dernier ? `${dernier.sender_id === moi ? 'Toi : ' : ''}${esc(dernier.body || (dernier.photo_path ? 'Photo' : 'Séance'))}` : 'Pas encore de message'}</small></div>
+          ${nonLus ? `<span class="pastille o">${nonLus}</span>` : ''}</a>`).join('')}</nav>
+      <section class="fil" aria-label="${c ? `Conversation avec ${esc(c.full_name)}` : 'Conversation'}">${c ? `
+        <div class="ligne entre" style="padding:12px 16px;border-bottom:1px solid var(--filet)"><a href="#messages" class="discret petit-texte">← Fils</a><b>${esc(c.full_name)}</b><a class="petit-texte" href="#coaches/${esc(c.id)}">Fiche</a></div>
+        <div class="bulles" data-bulles></div>
+        <form class="ecrire" data-form="message"><label class="vh" for="msg">Message</label><textarea id="msg" maxlength="2000" placeholder="Écris un conseil, un encouragement…" required></textarea><button class="bouton">Envoyer</button></form>`
+        : '<div class="vide" style="margin:18px">Choisis un coaché pour ouvrir votre fil.</div>'}</section>
+    </div>` : '<div class="vide"><b>Pas encore de coaché.</b>Les fils apparaissent quand tes coachés te rejoignent.</div>'}`;
+  if (!c) return;
+  const ms = S.messages.filter((m) => m.client_id === c.id);
+  const photos = ms.map((m) => m.photo_path).filter(Boolean);
+  let urls = {};
+  if (photos.length) {
+    try { urls = Object.fromEntries((await q(sb.storage.from('photos').createSignedUrls(photos, 3600))).filter((x) => x.signedUrl).map((x) => [x.path, x.signedUrl])); } catch (e) { erreur(e); }
+  }
+  const seances = Object.fromEntries(S.seances.map((w) => [w.id, w]));
+  const zone = $('[data-bulles]');
+  if (!zone) return;
+  zone.innerHTML = ms.length ? ms.map((m) => {
+    const w = m.workout_id ? seances[m.workout_id] : null;
+    return `<div class="bulle ${m.sender_id === moi ? 'moi' : ''}">`
+      + (m.photo_path && urls[m.photo_path] ? `<img src="${esc(urls[m.photo_path])}" alt="Photo envoyée par ${esc(c.full_name)}" loading="lazy">` : '')
+      + (w ? `<div class="seance-liee">Séance ${esc(w.day_name)} · ${nf(w.minutes)} min · ${nf(Number(w.volume) / 1000, 1)} t</div>` : '')
+      + (m.body ? `<span class="texte">${esc(m.body)}</span>` : '')
+      + `<time datetime="${esc(m.created_at)}">${esc(dateCourte(m.created_at))} · ${esc(hhmm(m.created_at))}</time></div>`;
+  }).join('') : '<p class="discret" style="align-self:center">Pas encore de message. Écris le premier !</p>';
+  // Marque comme lus les messages reçus dans ce fil.
+  if (ms.some((m) => m.sender_id !== moi && !m.read_at)) {
+    sb.from('messages').update({ read_at: new Date().toISOString() }).eq('client_id', c.id).neq('sender_id', moi).is('read_at', null)
+      .then(charger).catch(erreur);
+  }
+  $('#msg')?.focus();
+}
+
+// ============================================================================================
+// Programmes : liste et éditeur (séances, jours, exercices avec reps série par série)
+// ============================================================================================
+function vueProgrammes() {
+  vue.innerHTML = `
+    <div class="tete"><div><h1>Programmes</h1><p>Tu modifies, tes coachés le voient aussitôt dans l’app.</p></div><a class="bouton" href="#programmes/new">Nouveau programme</a></div>
+    ${S.programmes.length ? `<div class="liste-prog">${S.programmes.map((p) => {
+      const n = S.assignations.filter((a) => a.program_id === p.id).length;
+      return `<a href="#programmes/${esc(p.id)}"><div class="carte" style="gap:6px"><b style="font-size:17px">${esc(p.name)}</b>
+        <span class="discret petit-texte">${p.days.length} séance${p.days.length > 1 ? 's' : ''} · ${p.weeks} semaines</span>
+        <span class="petit-texte">${p.days.map((d) => esc(d.name)).join(' · ')}</span>
+        <span><span class="pastille ${n ? 'o' : ''}">${n} coaché${n > 1 ? 's' : ''}</span></span></div></a>`;
+    }).join('')}</div>` : '<div class="vide"><b>Aucun programme.</b>Crée un programme : séances, jours de la semaine, reps visées série par série.<a class="bouton" href="#programmes/new">Créer un programme</a></div>'}`;
+}
+
+const EXOS = ['Développé couché', 'Développé incliné barre', 'Développé incliné haltères', 'Développé militaire', 'Développé haltères assis', 'Dips lestés', 'Pompes', 'Écarté poulie', 'Écarté poulie basse', 'Pec deck', 'Élévations latérales', 'Oiseau', 'Face pull', 'Extensions triceps poulie', 'Barre au front', 'Tractions', 'Tractions lestées', 'Tirage vertical', 'Tirage horizontal', 'Rowing barre', 'Rowing haltère', 'Pullover poulie', 'Curl barre', 'Curl haltères', 'Curl incliné', 'Curl marteau', 'Squat', 'Squat avant', 'Presse à cuisses', 'Fentes bulgares', 'Hack squat', 'Leg extension', 'Leg curl', 'Soulevé de terre', 'Soulevé de terre roumain', 'Hip thrust', 'Mollets debout', 'Mollets assis', 'Gainage', 'Crunch poulie'];
+
+function vueProgramme(id) {
+  const existant = S.programmes.find((p) => p.id === id);
+  if (id !== 'new' && !existant) { vue.innerHTML = '<div class="vide"><b>Programme introuvable.</b><a href="#programmes">Retour aux programmes</a></div>'; return; }
+  if (!brouillon || brouillon.id !== id) {
+    const src = existant ?? { name: '', weeks: 8, days: [{ name: 'Séance A', weekdays: [], exercises: [] }] };
+    brouillon = { id, name: src.name, weeks: src.weeks, days: structuredClone(src.days), clients: S.assignations.filter((a) => a.program_id === id).map((a) => a.client_id) };
+  }
+  dessinerProgramme();
+}
+
+function dessinerProgramme() {
+  const b = brouillon, nouveau = b.id === 'new';
+  vue.innerHTML = `
+    <div class="tete"><div><a href="#programmes" class="discret petit-texte">← Programmes</a><h1>${nouveau ? 'Nouveau programme' : esc(b.name || 'Programme')}</h1></div>
+      <div class="ligne">${nouveau ? '' : '<button class="bouton danger" data-action="supprimer-programme">Supprimer</button>'}<button class="bouton" data-action="enregistrer-programme">Enregistrer</button></div></div>
+    <div class="carte">
+      <div class="grille2"><label class="champ"><span>Nom du programme</span><input type="text" data-p="name" maxlength="120" value="${esc(b.name)}" placeholder="Ex. Sèche 4 jours"></label>
+      <label class="champ"><span>Durée (semaines)</span><input type="number" data-p="weeks" min="1" max="52" value="${esc(b.weeks)}"></label></div>
+    </div>
+    ${b.days.map((d, i) => `
+    <section class="jour" aria-label="Séance ${i + 1}">
+      <div class="ligne entre"><input type="text" data-jour="${i}" data-champ="name" value="${esc(d.name)}" maxlength="60" style="font-weight:800;font-size:17px;max-width:320px" aria-label="Nom de la séance">
+        <button class="bouton petit danger" data-supprimer-jour="${i}">Supprimer la séance</button></div>
+      <div><p class="l">Jours prévus</p><div class="seg">${WEEKDAYS.map((w, k) => `<button type="button" data-jour-semaine="${i}:${k}" aria-pressed="${(d.weekdays ?? []).includes(k)}">${w}</button>`).join('')}</div></div>
+      <div class="table" style="background:var(--blanc)"><table class="exos">
+        <thead><tr><th>Exercice</th><th>Reps par série</th><th>Repos (s)</th><th>Consigne</th><th></th></tr></thead>
+        <tbody>${d.exercises.map((e, k) => `<tr>
+          <td><input type="text" list="exos" data-exo="${i}:${k}" data-champ="name" value="${esc(e.name)}" maxlength="80" aria-label="Exercice"></td>
+          <td><input type="text" data-exo="${i}:${k}" data-champ="reps" value="${esc((e.reps ?? []).join(' / '))}" placeholder="12 / 10 / 8 / 8" aria-label="Répétitions visées, série par série"></td>
+          <td class="num"><input type="number" data-exo="${i}:${k}" data-champ="rest" min="0" max="600" step="15" value="${esc(e.rest ?? 90)}" aria-label="Repos en secondes"></td>
+          <td><input type="text" data-exo="${i}:${k}" data-champ="note" value="${esc(e.note ?? '')}" maxlength="200" placeholder="Tempo, RIR, prise…" aria-label="Consigne"></td>
+          <td class="actions"><button class="icone-bouton" data-monter="${i}:${k}" aria-label="Monter" ${k === 0 ? 'disabled' : ''}>${ico('haut')}</button><button class="icone-bouton" data-descendre="${i}:${k}" aria-label="Descendre" ${k === d.exercises.length - 1 ? 'disabled' : ''}>${ico('bas')}</button><button class="icone-bouton" data-retirer-exo="${i}:${k}" aria-label="Retirer ${esc(e.name)}">${ico('x')}</button></td>
+        </tr>`).join('')}</tbody></table></div>
+      <div><button class="bouton petit clair" data-ajouter-exo="${i}">Ajouter un exercice</button></div>
+    </section>`).join('')}
+    <div><button class="bouton clair" data-action="ajouter-jour">Ajouter une séance</button></div>
+    <div class="carte"><p class="l">Coachés qui suivent ce programme</p>
+      ${S.clients.length ? `<div class="coches">${S.clients.map((c) => `<label><input type="checkbox" data-client-prog="${esc(c.id)}" ${b.clients.includes(c.id) ? 'checked' : ''}>${esc(c.full_name)}</label>`).join('')}</div>
+      <p class="discret petit-texte" style="margin:0">Un coaché suit un seul programme : le cocher ici remplace son programme actuel.</p>` : '<p class="discret" style="margin:0">Pas encore de coaché.</p>'}</div>
+    <datalist id="exos">${EXOS.map((e) => `<option value="${esc(e)}">`).join('')}</datalist>`;
+}
+
+async function enregistrerProgramme() {
+  const b = brouillon, w = Number(b.weeks);
+  if (!b.name.trim()) return toast('Donne un nom à ton programme.');
+  if (!Number.isInteger(w) || w < 1 || w > 52) return toast('Durée : entre 1 et 52 semaines.');
+  const days = b.days.map((d) => ({ ...d, name: d.name.trim() || 'Séance', exercises: d.exercises.filter((e) => e.name.trim()).map((e) => ({
+    ...e, name: e.name.trim(), rest: Math.max(0, Math.min(600, Number(e.rest) || 90)),
+    reps: (e.reps?.length ? e.reps : ['10']).map((r) => String(r).trim() || '10'), note: e.note?.trim() || undefined,
+  })) })).filter((d) => d.exercises.length);
+  if (!days.length) return toast('Ajoute au moins un exercice.');
+  if (new Set(days.map((d) => d.name)).size !== days.length) return toast('Chaque séance doit avoir un nom différent.');
+  try {
+    const row = { name: b.name.trim(), weeks: w, days, updated_at: new Date().toISOString() };
+    const saved = await q(b.id === 'new' ? sb.from('programs').insert(row).select().single() : sb.from('programs').update(row).eq('id', b.id).select().single());
+    // Mêmes règles que l'app : les coachés déjà dessus gardent leur date de début.
+    const avant = S.assignations.filter((a) => a.program_id === b.id).map((a) => a.client_id);
+    const nouveaux = b.clients.filter((c) => !avant.includes(c)).map((client_id) => ({ client_id, program_id: saved.id, start_date: dayKey(new Date()) }));
+    if (nouveaux.length) await q(sb.from('assignments').upsert(nouveaux));
+    const retires = avant.filter((c) => !b.clients.includes(c));
+    if (retires.length) await q(sb.from('assignments').delete().eq('program_id', saved.id).in('client_id', retires));
+    brouillon = null;
+    await charger();
+    toast('Programme enregistré');
+    location.hash = `#programmes/${saved.id}`;
+    if (location.hash === `#programmes/${saved.id}`) route();
+  } catch (e) { erreur(e); }
+}
+
+// ============================================================================================
+// Agenda : séances avec le coach
+// ============================================================================================
+function vueAgenda(clientId) {
+  const r = rdvEdite ? S.rdv.find((x) => x.id === rdvEdite) : null;
+  const debut = r ? new Date(r.starts_at) : (() => { const d = addDays(new Date(), 1); d.setHours(18, 0, 0, 0); return d; })();
+  const parJour = {};
+  for (const x of S.rdv) (parJour[dayKey(x.starts_at)] ??= []).push(x);
+  const nom = (id) => S.clients.find((c) => c.id === id)?.full_name ?? 'Coaché';
+  vue.innerHTML = `
+    <div class="tete"><div><h1>Agenda</h1><p>Tes séances avec tes coachés. Elles apparaissent dans leur calendrier.</p></div></div>
+    <div class="agenda">
+      <div class="carte">${Object.keys(parJour).length ? Object.entries(parJour).map(([k, l]) => `
+        <div class="jour-agenda"><h3>${esc(jourLong(`${k}T12:00:00`))}</h3>${l.map((x) => `
+          <div class="rdv"><span class="heure tab">${esc(hhmm(x.starts_at))}</span><div style="flex:1;min-width:0"><b>${esc(nom(x.client_id))}</b>
+            <div class="discret petit-texte">${nf(x.duration_min)} min${x.place ? ` · ${esc(x.place)}` : ''}${x.note ? ` · ${esc(x.note)}` : ''}</div></div>
+            <button class="bouton petit clair" data-modifier-rdv="${esc(x.id)}">Modifier</button></div>`).join('')}</div>`).join('')
+        : '<div class="vide"><b>Rien de prévu.</b>Planifie une séance avec un coaché : elle s’ajoute à son calendrier.</div>'}</div>
+      <form class="carte" data-form="rdv" novalidate>
+        <p class="l">${r ? 'Modifier la séance' : 'Nouvelle séance'}</p>
+        ${S.clients.length ? `
+        <label class="champ"><span>Coaché</span><select name="client" required>${S.clients.map((c) => `<option value="${esc(c.id)}" ${(r ? r.client_id : clientId) === c.id ? 'selected' : ''}>${esc(c.full_name)}</option>`).join('')}</select></label>
+        <div class="grille2"><label class="champ"><span>Jour</span><input type="date" name="jour" value="${dayKey(debut)}" required></label>
+        <label class="champ"><span>Heure</span><input type="time" name="heure" value="${String(debut.getHours()).padStart(2, '0')}:${String(debut.getMinutes()).padStart(2, '0')}" required></label></div>
+        <label class="champ"><span>Durée</span><select name="duree">${[30, 45, 60, 75, 90, 120].map((m) => `<option value="${m}" ${(r?.duration_min ?? 60) === m ? 'selected' : ''}>${m} min</option>`).join('')}</select></label>
+        <label class="champ"><span>Lieu</span><input type="text" name="lieu" maxlength="120" value="${esc(r?.place ?? '')}" placeholder="Salle, adresse, visio…"></label>
+        <label class="champ"><span>Note</span><input type="text" name="note" maxlength="500" value="${esc(r?.note ?? '')}" placeholder="Ce que vous travaillez"></label>
+        <div class="ligne"><button class="bouton">${r ? 'Enregistrer' : 'Planifier'}</button>${r ? '<button type="button" class="bouton danger" data-action="supprimer-rdv">Supprimer</button><button type="button" class="bouton clair" data-action="annuler-rdv">Annuler</button>' : ''}</div>`
+        : '<p class="discret" style="margin:0">Pas encore de coaché à planifier.</p>'}
+      </form>
+    </div>`;
+}
+
+// ============================================================================================
+// Événements (délégués : un seul écouteur par type)
+// ============================================================================================
+function lienInvitation() {
+  return new URL(`connexion.html?code=${encodeURIComponent(S.moi.invite_code)}`, location.href).href;
+}
+
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button, tr[data-coache]');
+  if (!t) return;
+  const a = t.dataset;
+  try {
+    if (t.matches('tr[data-coache]')) { location.hash = `#coaches/${a.coache}`; return; }
+    if (a.action === 'copier-lien') {
+      const lien = lienInvitation();
+      await navigator.clipboard.writeText(`Rejoins-moi sur CoachPlanning : ${lien}`).then(() => toast('Lien copié'), () => prompt('Copie ce lien :', lien));
+    }
+    if (a.action === 'sortir') { await sb.auth.signOut(); location.href = 'connexion.html'; }
+    if (a.onglet) { ongletPanneau = a.onglet; panneau(); }
+    if (a.goal) { await q(sb.from('profiles').update({ goal: a.goal }).eq('id', selection)); await charger(); panneau(); toast('Objectif mis à jour'); }
+    if (a.assigner) {
+      await q(sb.from('assignments').upsert({ client_id: selection, program_id: a.assigner, start_date: dayKey(new Date()) }));
+      await charger(); vueCoaches(); toast('Programme donné');
+    }
+    if (a.action === 'retirer-programme' && confirm('Retirer son programme ? Il n’aura plus de séances prévues.')) {
+      await q(sb.from('assignments').delete().eq('client_id', selection)); await charger(); vueCoaches();
+    }
+    // --- Programme ---
+    const b = brouillon;
+    if (a.action === 'ajouter-jour') { b.days.push({ name: `Séance ${String.fromCharCode(65 + b.days.length)}`, weekdays: [], exercises: [] }); dessinerProgramme(); }
+    if (a.supprimerJour !== undefined && confirm('Supprimer cette séance du programme ?')) { b.days.splice(Number(a.supprimerJour), 1); dessinerProgramme(); }
+    if (a.jourSemaine) {
+      const [i, k] = a.jourSemaine.split(':').map(Number), w = b.days[i].weekdays ??= [];
+      b.days[i].weekdays = w.includes(k) ? w.filter((x) => x !== k) : [...w, k].sort();
+      t.setAttribute('aria-pressed', String(b.days[i].weekdays.includes(k)));
+    }
+    if (a.ajouterExo !== undefined) {
+      b.days[Number(a.ajouterExo)].exercises.push({ name: '', reps: ['10', '10', '10'], rest: 90 });
+      dessinerProgramme();
+      const inputs = document.querySelectorAll(`[data-exo^="${a.ajouterExo}:"][data-champ="name"]`); inputs[inputs.length - 1]?.focus();
+    }
+    const deplacer = (s, n) => { const [i, k] = s.split(':').map(Number), l = b.days[i].exercises; [l[k], l[k + n]] = [l[k + n], l[k]]; dessinerProgramme(); };
+    if (a.monter) deplacer(a.monter, -1);
+    if (a.descendre) deplacer(a.descendre, 1);
+    if (a.retirerExo) { const [i, k] = a.retirerExo.split(':').map(Number); b.days[i].exercises.splice(k, 1); dessinerProgramme(); }
+    if (a.action === 'enregistrer-programme') await enregistrerProgramme();
+    if (a.action === 'supprimer-programme' && confirm('Supprimer ce programme ? Les coachés qui le suivent n’auront plus de programme.')) {
+      await q(sb.from('programs').delete().eq('id', b.id)); brouillon = null; await charger(); location.hash = '#programmes'; toast('Programme supprimé');
+    }
+    // --- Agenda ---
+    if (a.modifierRdv) { rdvEdite = a.modifierRdv; vueAgenda(); $('[data-form="rdv"] select')?.focus(); }
+    if (a.action === 'annuler-rdv') { rdvEdite = null; vueAgenda(); }
+    if (a.action === 'supprimer-rdv' && confirm('Supprimer cette séance ? Elle disparaît du calendrier du coaché.')) {
+      await q(sb.from('appointments').delete().eq('id', rdvEdite)); rdvEdite = null; await charger(); vueAgenda(); toast('Séance supprimée');
+    }
+  } catch (err) { erreur(err); }
+});
+
+document.addEventListener('keydown', (e) => {
+  const tr = e.target.closest?.('tr[data-coache]');
+  if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = `#coaches/${tr.dataset.coache}`; }
+});
+
+// Champs de l'éditeur de programme : le brouillon suit chaque frappe.
+document.addEventListener('input', (e) => {
+  const el = e.target, b = brouillon;
+  if (!b) return;
+  if (el.dataset.p) b[el.dataset.p] = el.value;
+  if (el.dataset.jour !== undefined) b.days[Number(el.dataset.jour)][el.dataset.champ] = el.value;
+  if (el.dataset.exo) {
+    const [i, k] = el.dataset.exo.split(':').map(Number), ex = b.days[i].exercises[k];
+    ex[el.dataset.champ] = el.dataset.champ === 'reps' ? el.value.split(/[\/,;]+/).map((x) => x.trim()).filter(Boolean) : el.dataset.champ === 'rest' ? Number(el.value) : el.value;
+  }
+  if (el.dataset.clientProg) b.clients = el.checked ? [...new Set([...b.clients, el.dataset.clientProg])] : b.clients.filter((x) => x !== el.dataset.clientProg);
+});
+
+// Note privée : enregistrée en quittant le champ.
+document.addEventListener('focusout', async (e) => {
+  if (!e.target.matches?.('[data-note]')) return;
+  const etat = $('[data-note-etat]');
+  try {
+    etat.textContent = 'Enregistrement…';
+    await q(sb.from('coach_notes').upsert({ client_id: selection, note: e.target.value, updated_at: new Date().toISOString() }));
+    etat.textContent = 'Note enregistrée.';
+  } catch (err) { etat.textContent = 'Échec de l’enregistrement.'; erreur(err); }
+});
+
+document.addEventListener('submit', async (e) => {
+  const f = e.target, type = f.dataset.form;
+  if (!type) return;
+  e.preventDefault();
+  const bouton = f.querySelector('button:not([type=button])');
+  if (bouton) bouton.disabled = true;
+  try {
+    if (type === 'reglages') {
+      const kcal = f.kcal.value.trim(), perKg = f.perkg.value.trim().replace(',', '.');
+      if (kcal && !(Number(kcal) >= 800 && Number(kcal) <= 6000)) return toast('Calories : entre 800 et 6 000, ou vide pour le calcul automatique.');
+      if (perKg && !(Number(perKg) >= 0.8 && Number(perKg) <= 3.5)) return toast('Protéines : entre 0,8 et 3,5 g par kg, ou vide.');
+      await q(sb.from('profiles').update({ kcal_target: kcal ? Math.round(Number(kcal)) : null, protein_per_kg: perKg ? Number(perKg) : null }).eq('id', selection));
+      await charger(); panneau(); toast('Réglages enregistrés');
+    }
+    if (type === 'message') {
+      const id = location.hash.split('/')[1], texte = f.querySelector('textarea').value.trim();
+      if (!texte) return;
+      await q(sb.from('messages').insert({ client_id: id, body: texte }));
+      await charger(); vueMessages(id);
+    }
+    if (type === 'rdv') {
+      const debut = new Date(`${f.jour.value}T${f.heure.value}:00`);
+      if (isNaN(debut)) return toast('Choisis un jour et une heure.');
+      const row = { client_id: f.client.value, starts_at: debut.toISOString(), duration_min: Number(f.duree.value), place: f.lieu.value.trim(), note: f.note.value.trim() };
+      await q(rdvEdite ? sb.from('appointments').update(row).eq('id', rdvEdite) : sb.from('appointments').insert(row));
+      rdvEdite = null; await charger(); vueAgenda(); toast('Séance planifiée');
+    }
+  } catch (err) { erreur(err); } finally { if (bouton) bouton.disabled = false; }
+});
+
+// ============================================================================================
+// Démarrage : coach connecté seulement. Temps réel sur les messages, l'agenda et les programmes.
+// ============================================================================================
+(async () => {
+  if (!cfg.supabaseUrl) { vue.innerHTML = '<div class="alerte">Le site n’est pas encore branché sur la base (config.js).</div>'; return; }
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { location.replace('connexion.html?suite=espace'); return; }
+  try {
+    S.moi = await q(sb.from('profiles').select('*').eq('id', session.user.id).single());
+    if (S.moi.role !== 'coach') {
+      vue.innerHTML = '<div class="vide"><b>Cet espace est réservé aux coachs.</b>Ton programme, ton calendrier et tes messages sont dans l’app CoachPlanning.<button class="bouton" data-action="sortir">Se déconnecter</button></div>';
+      return;
+    }
+    $('[data-code]').textContent = S.moi.invite_code ?? '—';
+    await charger();
+    route();
+    addEventListener('hashchange', route);
+    let attente;
+    const recharger = () => { clearTimeout(attente); attente = setTimeout(async () => {
+      if (document.activeElement?.matches('input, textarea, select')) return; // ne pas effacer une saisie en cours
+      await charger().catch(erreur); if (!brouillon) route();
+    }, 400); };
+    sb.channel('espace').on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, recharger)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, recharger)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'assignments' }, recharger).subscribe();
+  } catch (e) {
+    vue.innerHTML = `<div class="alerte">Impossible de charger ton espace : ${esc(e.message)}</div>`;
+  }
+})();
+}
+</script>
+</body>
+</html>
