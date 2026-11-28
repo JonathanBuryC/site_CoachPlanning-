@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-27T23:42:10.704Z",
+        "reason": "Agent: indicateur « en train d'écrire » d'une messagerie, mouvement littéral ; ne tourne que pendant la scène visible et s'arrête avec prefers-reduced-motion"
+      }
+    ]
+  }
+}

@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoachPlanning, le programme de ton coach série par série</title>
+<meta name="description" content="Ton coach prépare ton programme, tu valides chaque série dans l’app. Calendrier de séances, messagerie avec ton coach, nutrition privée calculée par l’IA.">
+<meta property="og:title" content="CoachPlanning, le programme de ton coach série par série">
+<meta property="og:description" content="Ton coach prépare, tu valides chaque série. Il t’accompagne, il ne te surveille pas.">
+<meta name="theme-color" content="#FAFAF8">
+<link rel="icon" type="image/svg+xml" href="images/icone.svg">
+<link rel="icon" href="images/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<link rel="preload" href="polices/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-display:swap;src:url("polices/archivo-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-weight:400 800;font-display:swap;src:url("polices/archivo-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Monde « Studio » de l'app : fond clair, encre, orange pour ce qui est en cours, bleu pour les séances avec le coach. */
+:root{
+  --fond:#FAFAF8; --blanc:#FFFFFF; --encre:#121212; --texte2:#4A4A47; --filet:#E3E3DE; --gris:#EFEFEC;
+  --orange:#FF5B1F; --orange-texte:#B83C0C; --orange-pale:#FFF0E9; --bleu:#3B5BFF; --bleu-texte:#2B46D6; --bleu-pale:#EDF0FF;
+  --app-discret:#5F5F5F; --sortie:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{scrollbar-color:#B9B9B3 var(--fond);-webkit-text-size-adjust:100%}
+body{background:var(--fond);color:var(--encre);font:400 17px/1.55 "Archivo",system-ui,sans-serif;margin:0;-webkit-font-smoothing:antialiased}
+::selection{background:var(--orange);color:#fff}
+:focus-visible{outline:2px solid var(--encre);outline-offset:3px;border-radius:6px}
+a{color:inherit;text-underline-offset:4px}
+.tab{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance;margin:0}
+.icone{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mur{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ---------- Boutons et champ ---------- */
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;border:0;background:var(--encre);color:#fff;font:700 16px "Archivo",sans-serif;text-decoration:none;cursor:pointer;transition:transform .3s var(--sortie),background-color .2s}
+.bouton:hover{background:#2A2A2A;transform:translateY(-1px)}
+.bouton.clair{background:transparent;color:var(--encre);box-shadow:inset 0 0 0 1.5px var(--filet)}
+.bouton.clair:hover{box-shadow:inset 0 0 0 1.5px var(--encre);background:transparent}
+.code{display:flex;flex-direction:column;gap:8px;max-width:480px}
+.code label{font-weight:600;font-size:15px}
+.code-ligne{display:flex;gap:8px;background:var(--blanc);border:1.5px solid var(--filet);border-radius:18px;padding:6px;transition:border-color .2s}
+.code-ligne:focus-within{border-color:var(--encre)}
+.code input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--encre);font:800 22px "Archivo",sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:0 12px;min-height:52px}
+.code input::placeholder{color:#6B6B66;letter-spacing:.12em;font-weight:600;font-size:18px}
+.code input:focus{outline:none}
+.code small{color:var(--texte2);font-size:14px}
+.code small.erreur{color:#B3261E;font-weight:600}
+.code-ligne:has(input[aria-invalid="true"]){border-color:#B3261E}
+
+/* ---------- En-tête ---------- */
+.entete{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0}
+.marque{display:flex;align-items:center;gap:12px;font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none}
+.marque img{width:40px;height:40px;border-radius:11px}
+.liens{display:flex;align-items:center;gap:22px;font-weight:600;font-size:15px}
+.liens a:not(.bouton){text-decoration:none;color:var(--texte2)}
+.liens a:not(.bouton):hover{color:var(--encre)}
+.liens .bouton{min-height:44px;padding:0 18px;font-size:15px}
+
+/* ---------- Accueil ---------- */
+.accueil{position:relative;overflow:hidden;min-height:min(100svh,940px)}
+.scene{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px 72px;align-items:start;padding:28px 0 72px}
+h1{font-size:clamp(2.6rem,4.9vw,4.4rem);line-height:.98;letter-spacing:-.035em;font-weight:800;max-width:15ch;margin-top:clamp(8px,3vh,36px)}
+h1 span,h1 em{display:block}
+h1 em{font-style:normal;color:var(--orange-texte);margin-top:.06em}
+.chapeau{font-size:1.15rem;color:var(--texte2);max-width:44ch;margin:22px 0 28px}
+.pile{position:relative;height:300px;margin-top:44px;max-width:560px}
+.notif{position:absolute;width:min(100%,520px);background:#fff;border-radius:24px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;box-shadow:0 2px 6px rgba(18,18,18,.06),0 24px 46px -24px rgba(18,18,18,.4);
+  opacity:0;filter:blur(10px);transform:translateY(60px) scale(calc(var(--s) * .96));transition:opacity .7s var(--sortie),filter .7s var(--sortie),transform .9s var(--sortie)}
+.notif.vue{opacity:1;filter:blur(0);transform:translateY(0) scale(var(--s))}
+.notif .pastille{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--encre);color:#fff;display:grid;place-items:center;font-size:20px}
+.notif .pastille.bleu{background:var(--bleu)}
+.notif .pastille.orange{background:var(--orange)}
+.notif b{font-size:clamp(1rem,2vw,1.2rem);line-height:1.25}
+.notif span{color:var(--texte2);font-size:.95rem}
+.notif small{grid-row:1;grid-column:3;color:var(--texte2);font-size:.85rem;align-self:start}
+.notif:nth-child(1){--s:1;top:0;left:0;z-index:3}
+.notif:nth-child(2){--s:.97;top:96px;left:32px;z-index:2}
+.notif:nth-child(3){--s:.94;top:188px;left:64px;z-index:1}
+
+/* ---------- Téléphone ---------- */
+.tel{display:flex;flex-direction:column;align-items:center;gap:14px}
+.coque{width:272px;height:560px;border-radius:44px;padding:9px;background:#0B0B0C;border:0;display:block;box-shadow:0 2px 4px rgba(11,11,12,.3),0 34px 70px -24px rgba(11,11,12,.55);cursor:pointer;touch-action:pan-y}
+/* Les écrans sont faits de <span> (contenu permis dans un bouton) : on les passe en bloc pour que la vitre les découpe. */
+.vitre{display:block;position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--fond)}
+.piste{display:flex;height:100%;transition:transform .8s var(--sortie)}
+.ecran{display:block;flex:none;width:100%;height:100%;position:relative;font:500 11px/1.35 "Archivo",sans-serif;color:var(--encre);text-align:left}
+.points{display:flex;align-items:center}
+.points button{height:32px;padding:0 8px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.points button span{display:block;width:9px;height:9px;border-radius:99px;background:rgba(18,18,18,.25);transition:width .5s var(--sortie),background-color .5s}
+.points button[aria-current="true"] span{width:32px;background:var(--encre)}
+.legende{font-weight:700;font-size:15px;min-height:24px;text-align:center;margin:0}
+.commandes{display:flex;align-items:center;gap:6px}
+
+/* Écrans de l'app (même vocabulaire que l'app : cartons blancs, filets, encre, orange pour l'action en cours) */
+.page{position:absolute;inset:0;padding:30px 11px 60px;display:flex;flex-direction:column;gap:7px}
+.page .h4{display:block;margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+.page .date{color:var(--app-discret);font-size:10px}
+.carton{background:#fff;border:1px solid var(--filet);border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}
+.carton.actif{border:1.5px solid var(--encre)}
+.lbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--app-discret)}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.disc{color:var(--app-discret)}
+.puce{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:99px;font-size:9px;font-weight:700;background:var(--orange-pale);color:var(--orange-texte)}
+.puce.bleu{background:var(--bleu-pale);color:var(--bleu-texte)}
+.gros{font-size:16px;font-weight:800}
+.btn-app{display:block;background:linear-gradient(180deg,#2E2E2C,#121212);color:#fff;border-radius:99px;padding:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px -8px rgba(18,18,18,.6);text-align:center;font-weight:700;font-size:11px}
+.barre{height:5px;border-radius:5px;background:var(--gris);overflow:hidden}.barre i{display:block;height:100%;background:var(--orange);border-radius:5px}
+.barre.bleu i{background:var(--bleu)}
+.case{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;font-size:14px}
+.case.bleu{background:var(--bleu-pale);color:var(--bleu)}
+/* Liquid Glass (iOS 26) : la barre d’onglets flotte en capsule de verre au-dessus du contenu. */
+.verre{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset 0 1px 1px rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,18,.08),0 10px 24px -12px rgba(18,18,18,.35)}
+.onglets{position:absolute;left:9px;right:9px;bottom:9px;display:flex;justify-content:space-around;padding:5px 4px;border-radius:24px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset 0 1px 1px rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,18,.08),0 10px 24px -12px rgba(18,18,18,.35);font-size:9px;color:var(--app-discret)}
+.onglets span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:600}
+.onglets svg{font-size:14px}
+.onglets span{padding:4px 7px;border-radius:16px}
+.onglets .on{color:var(--orange-texte);background:rgba(18,18,18,.06)}
+.fait{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:12px;background:var(--orange-pale);border:1px solid rgba(255,91,31,.35)}
+.fait svg{color:var(--orange-texte);font-size:14px;stroke-width:3}
+.fait b{flex:1}
+.compteur{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.compteur small{font-size:9px;color:var(--app-discret)}
+.compteur .val{display:flex;align-items:center;justify-content:space-between;width:100%}
+.compteur .rond{width:30px;height:30px;border-radius:50%;background:var(--gris);display:grid;place-items:center;font-size:14px}
+.compteur .rond svg{stroke-width:2.6}
+.compteur strong{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.compteur strong.ombre{color:#85857F}
+.mois{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.mois .t{font-size:8px;font-weight:700;color:var(--app-discret);padding-bottom:3px}
+.mois .j{height:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600}
+.mois .j i{display:flex;gap:2px;height:4px}
+.mois .j i::before,.mois .j i::after{content:none}
+.pt{width:4px;height:4px;border-radius:50%;display:inline-block}
+.pt.f{background:var(--orange)}.pt.p{box-shadow:inset 0 0 0 1px #8E8E89}.pt.c{background:var(--bleu);border-radius:1px}
+.mois .j.sel b{background:var(--encre);color:#fff;border-radius:50%;width:19px;height:19px;display:grid;place-items:center}
+.mois .j.auj b{box-shadow:inset 0 0 0 1.2px var(--encre);border-radius:50%;width:19px;height:19px;display:grid;place-items:center}
+.legende-app{display:flex;justify-content:center;gap:9px;font-size:8.5px;color:var(--app-discret)}
+.legende-app span{display:flex;align-items:center;gap:3px}
+.fil-app{display:flex;flex-direction:column;gap:6px}
+.bulle{max-width:84%;padding:7px 10px;border-radius:13px;font-size:10.5px;line-height:1.35}
+.bulle.moi{align-self:flex-end;background:var(--encre);color:#fff;border-bottom-right-radius:4px}
+.bulle.coach{align-self:flex-start;background:var(--gris);border-bottom-left-radius:4px}
+.selfie{display:block;align-self:flex-end;width:118px;height:140px;border-radius:13px;position:relative;overflow:hidden;background:linear-gradient(165deg,#9A9A94,#5E5E59 55%,#3D3D39)}
+.selfie::before{content:"";position:absolute;left:24px;bottom:0;width:70px;height:62px;border-radius:34px 34px 0 0;background:#24241F}
+.selfie::after{content:"";position:absolute;left:43px;bottom:56px;width:32px;height:36px;border-radius:50%;background:#7C7C75}
+.carte-seance{align-self:flex-end;background:#fff;border:1px solid var(--filet);border-radius:12px;padding:7px 9px;display:flex;flex-direction:column;gap:1px;font-size:10px}
+.carte-seance b{display:flex;align-items:center;gap:4px;font-size:10.5px}
+.carte-seance svg{color:var(--orange-texte)}
+.saisie{position:absolute;left:10px;right:10px;bottom:14px;display:flex;gap:6px;align-items:center}
+.saisie{padding:5px;border-radius:20px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),0 0 0 .5px rgba(18,18,18,.08),0 10px 24px -12px rgba(18,18,18,.35)}
+.saisie span{flex:1;background:transparent;border-radius:14px;padding:8px 10px;color:var(--app-discret);font-size:10px}
+.saisie i{width:28px;height:28px;border-radius:50%;background:var(--encre);color:#fff;display:grid;place-items:center;font-size:13px}
+.assiette{width:52px;height:52px;border-radius:11px;overflow:hidden;flex:none;background:#E9E5DC}
+.prive{display:flex;gap:5px;align-items:flex-start;color:var(--app-discret);font-size:9.5px;line-height:1.35}
+.prive svg{font-size:11px;margin-top:1px}
+
+/* ---------- Bande des fonctions ---------- */
+.atouts{background:var(--blanc);padding:100px 0 104px;overflow:hidden;border-top:1px solid var(--filet);border-bottom:1px solid var(--filet)}
+.atouts h2,.titre-section{font-size:clamp(2rem,4.2vw,3.3rem);line-height:1.03;letter-spacing:-.03em;font-weight:800}
+.atouts h2{max-width:1180px;margin:0 auto 48px;padding:0 24px}
+.defile{display:flex;gap:24px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.defile.tenu{cursor:grabbing}
+.atout{width:300px;flex:none;will-change:transform}
+.atout:first-child{margin-left:24px}
+.visuel{position:relative;height:360px;border-radius:28px;overflow:hidden;display:grid;place-items:center;padding:26px;font:500 13px/1.4 "Archivo",sans-serif}
+.atout h3{font-size:1.45rem;line-height:1.12;letter-spacing:-.02em;margin:20px 4px 0;font-weight:800}
+/* Carte photo : l'assiette dans le viseur, puis le résultat. */
+.photo-calc{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.viseur{position:relative;width:200px;height:200px;border-radius:26px;background:#1B1B1A;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(18,18,18,.5)}
+.assiette-grande{width:150px;height:150px;border-radius:50%}
+.viseur i{position:absolute;width:22px;height:22px;border:3px solid #fff;border-radius:3px}
+.viseur .c1{top:14px;left:14px;border-right:0;border-bottom:0;border-top-left-radius:9px}.viseur .c2{top:14px;right:14px;border-left:0;border-bottom:0;border-top-right-radius:9px}
+.viseur .c3{bottom:14px;left:14px;border-right:0;border-top:0;border-bottom-left-radius:9px}.viseur .c4{bottom:14px;right:14px;border-left:0;border-top:0;border-bottom-right-radius:9px}
+.declic{position:absolute;bottom:-18px;left:50%;margin-left:-18px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35),0 6px 14px -6px rgba(0,0,0,.4)}
+.resultat{margin-top:16px;display:flex;gap:8px}
+.resultat span{background:#fff;border-radius:99px;padding:7px 13px;font-size:14px;box-shadow:0 8px 18px -12px rgba(18,18,18,.45)}
+.resultat b{font-weight:800}
+.resultat .prot{background:var(--encre);color:#fff}
+.v-orange{background:var(--orange-pale)}.v-bleu{background:var(--bleu-pale)}.v-gris{background:var(--gris)}.v-encre{background:var(--encre);color:#fff}.v-plat{background:#ECE7DD}
+.mini{width:100%;background:#fff;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:9px;box-shadow:0 18px 34px -20px rgba(18,18,18,.35)}
+.mini .fait{font-size:13px;padding:10px 12px}
+.mini .fait svg{font-size:17px}
+.mini b{font-weight:800}
+.mini .puce{font-size:12.5px;padding:5px 11px}
+.mini .ligne{font-size:13px}
+
+/* ---------- Scènes : téléphone + texte ---------- */
+.scene-texte{max-width:1180px;margin:0 auto;padding:110px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px 88px;align-items:center}
+.scene-texte.inverse{grid-template-columns:auto minmax(0,1fr)}
+.scene-texte p{color:var(--texte2);font-size:1.12rem;max-width:42ch;margin:20px 0 0}
+/* Valider une série : le poids monte, la série se valide, le repos se lance. */
+.serie .val-poids b{transition:opacity .25s}
+.serie .avant{position:absolute}
+.serie.plus .rond-plus{animation:appui .35s}
+.serie.plus .val-poids .avant{opacity:0}
+.serie:not(.plus) .val-poids .apres{opacity:0}
+.serie.valide .btn-app{animation:appui .35s}
+@keyframes appui{50%{transform:scale(.92);filter:brightness(.85)}}
+.serie .repli{display:grid;grid-template-rows:1fr;transition:grid-template-rows .55s var(--sortie),opacity .35s}
+.serie .repli>span{display:block;overflow:hidden;min-height:0}
+.serie.ferme .repli{grid-template-rows:0fr;opacity:0}
+.serie .nouvelle{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s var(--sortie),opacity .4s .1s}
+.serie .nouvelle>span{display:block;overflow:hidden;min-height:0}
+.serie.ferme .nouvelle{grid-template-rows:1fr;opacity:1}
+.repos{position:absolute;left:10px;right:10px;bottom:14px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);border:0;border-radius:22px;padding:9px 11px;display:flex;flex-direction:column;gap:6px;transform:translateY(130%);transition:transform .6s var(--sortie);box-shadow:0 10px 24px -12px rgba(18,18,18,.4)}
+.serie.repos-on .repos{transform:none}
+.repos strong{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.serie .vitre{transition:opacity .4s}
+.serie.fondu .vitre{opacity:0}
+.serie.remise,.serie.remise *{transition:none!important;animation:none!important}
+/* Discussion avec le coach */
+.discussion .fil-app .bulle,.discussion .fil-app .selfie,.discussion .fil-app .carte-seance{opacity:0;transform:translateY(10px) scale(.96);transition:opacity .45s var(--sortie),transform .55s var(--sortie);transform-origin:bottom right}
+.discussion .fil-app .coach{transform-origin:bottom left}
+.discussion .fil-app .vue{opacity:1;transform:none}
+.ecrit{align-self:flex-start;background:var(--gris);border-radius:12px;padding:8px 10px;display:flex;gap:4px;opacity:0;transition:opacity .2s}
+.ecrit.vue{opacity:1}
+.ecrit i{width:5px;height:5px;border-radius:50%;background:var(--app-discret);animation:point 1s infinite}
+.ecrit i:nth-child(2){animation-delay:.15s}.ecrit i:nth-child(3){animation-delay:.3s}
+@keyframes point{0%,60%,100%{opacity:.3}30%{opacity:1}}
+
+
+/* ---------- Espace coach ---------- */
+.coachs{background:#fff;border-top:1px solid var(--filet);padding:110px 0}
+.coachs .tete{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:24px 64px;align-items:end;margin-bottom:44px}
+.coachs .tete p{color:var(--texte2);font-size:1.1rem;margin:0;max-width:46ch}
+.navigateur{border-radius:18px;border:1px solid var(--filet);background:var(--fond);box-shadow:0 2px 6px rgba(18,18,18,.05),0 40px 80px -40px rgba(18,18,18,.35);overflow:hidden}
+.navigateur .barre-nav{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--filet);background:#fff}
+.navigateur .barre-nav i{width:11px;height:11px;border-radius:50%;background:#DEDED8}
+.navigateur .adresse{margin-left:14px;flex:1;max-width:420px;background:var(--gris);border-radius:8px;padding:5px 12px;font-size:12.5px;color:var(--app-discret)}
+.ecran-coach{width:1100px}
+.cadre-coach{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.glisser{display:none;margin:12px 0 0;font-size:14px;color:var(--texte2)}
+.glisser.oui{display:block}
+.ec{display:flex;font-size:13.5px;min-height:600px}
+.ec-menu{width:200px;flex:none;background:var(--encre);color:#F4F4F1;padding:18px 12px;display:flex;flex-direction:column;gap:3px}
+.ec-menu .m{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:#A3A4AB;font-weight:600}
+.ec-menu .m svg{font-size:16px}
+.ec-menu .m.on{background:rgba(255,255,255,.1);color:#fff}
+.ec-menu .m.on svg{color:var(--orange)}
+.ec-menu .m em{margin-left:auto;font-style:normal;background:var(--orange);color:#121212;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px}
+.ec-menu .code-c{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding:12px 10px 0;font-size:12px;color:#A3A4AB}
+.ec-menu .code-c b{display:block;color:var(--orange);font-size:17px;letter-spacing:.18em;margin-top:3px}
+.ec-main{flex:1;min-width:0;padding:22px;display:flex;flex-direction:column;gap:14px}
+.ec-main .h{display:flex;align-items:center;justify-content:space-between}
+.ec-main .h b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.ec-corps{display:flex;gap:14px;align-items:flex-start}
+.ec-table{flex:1;background:#fff;border:1px solid var(--filet);border-radius:14px;overflow:hidden}
+.ec-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ec-table th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--app-discret);padding:10px 11px;border-bottom:1px solid var(--filet);font-weight:700}
+.ec-table td{padding:10px 11px;border-bottom:1px solid var(--filet);white-space:nowrap}
+.ec-table tr:last-child td{border-bottom:0}
+.ec-table tr.sel td{background:var(--orange-pale)}
+.av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gris);font-size:11px;font-weight:800;margin-right:7px;vertical-align:middle}
+.ec-panneau{width:290px;flex:none;background:#fff;border:1px solid var(--filet);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ec-onglets{display:flex;background:var(--gris);border-radius:10px;padding:3px}
+.ec-onglets span{flex:1;text-align:center;padding:6px;border-radius:8px;font-weight:700;font-size:12px;color:var(--app-discret)}
+.ec-onglets span.on{background:#fff;color:var(--encre);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ec-l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--app-discret);font-weight:700;margin-bottom:6px}
+.ec-seg{display:flex;gap:5px;flex-wrap:wrap}
+.ec-seg span{padding:6px 11px;border-radius:99px;border:1.5px solid var(--filet);font-weight:600;font-size:12px}
+.ec-seg span.on{background:var(--encre);border-color:var(--encre);color:#fff}
+.ec-champ{display:flex;align-items:center;gap:8px}
+.ec-champ b{width:74px;text-align:center;border:1.5px solid var(--filet);border-radius:9px;padding:7px 0;font-weight:800}
+.ec-champ small{color:var(--app-discret);font-size:12px;line-height:1.35}
+.ec-note{border:1.5px solid var(--filet);border-radius:9px;padding:8px 10px;color:var(--app-discret);font-size:12px;min-height:54px}
+.demo{font-size:12px;color:var(--app-discret)}
+.outils{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.outils li{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--filet);font-size:1.02rem;line-height:1.45}
+.outils li svg{font-size:22px;color:var(--orange-texte);margin-top:1px}
+.outils b{display:block}
+.outils span{color:var(--texte2)}
+.coachs .action{margin-top:36px;display:flex;gap:12px;flex-wrap:wrap}
+
+/* ---------- Fin ---------- */
+.final{max-width:1180px;margin:0 auto;padding:110px 24px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 72px;align-items:end}
+.final p{color:var(--texte2);font-size:1.12rem;max-width:48ch;margin:22px 0 0}
+.bientot{font-size:14px;color:var(--texte2);margin-top:14px}
+.slogan{background:var(--encre);color:#fff;padding:84px 24px;text-align:center}
+.slogan p{margin:0 auto;max-width:900px;font-size:clamp(1.8rem,4.4vw,3.3rem);line-height:1.08;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.slogan em{font-style:normal;color:var(--orange)}
+.pied{max-width:1180px;margin:0 auto;padding:28px 24px 40px;display:flex;flex-wrap:wrap;gap:12px 28px;font-size:.92rem;color:var(--texte2)}
+
+@media (max-width:960px){
+  .scene{grid-template-columns:minmax(0,1fr);row-gap:0;padding-bottom:56px}
+  .gauche{display:contents}
+  h1{margin-top:4px}
+  .chapeau{font-size:1.02rem;margin:14px 0 20px}
+    .pile{order:5}
+  .pile{height:auto;display:flex;flex-direction:column;gap:10px;margin-top:36px}
+  .notif{position:relative;top:auto!important;left:auto!important;width:100%;transform:translateY(30px);--s:1!important}
+  .notif.vue{transform:none}
+  .notif{padding:12px 14px;border-radius:18px}.notif span{display:none}.notif .pastille{width:34px;height:34px;font-size:16px;border-radius:10px;grid-row:auto}
+  .scene-texte,.scene-texte.inverse{grid-template-columns:minmax(0,1fr);padding:84px 24px}
+  .scene-texte .tel{justify-self:center}
+  .scene-texte.inverse .tel{order:2}
+    .liens .masquer{display:none}
+}
+@media (max-width:520px){
+  .marque{font-size:20px}.marque img{width:34px;height:34px}
+  .coque{width:236px;height:486px;border-radius:40px;padding:8px}
+  .onglets{left:6px;right:6px;bottom:7px;padding:4px 2px;justify-content:space-between}.onglets span{padding:3px 4px}
+  .vitre{border-radius:32px}
+  .ecran{font-size:9.6px}
+  .atout{width:264px}.visuel{height:300px;padding:16px;border-radius:24px}.atout h3{font-size:1.2rem}
+  .mini{padding:11px}.mini .fait{font-size:12px;padding:8px 10px;gap:6px}.mini .ligne{font-size:12px}.mini b,.mini .tab{white-space:nowrap}.mini .puce{font-size:12px;padding:4px 9px;white-space:nowrap}
+      .liens{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .piste,.points button span,.notif,.discussion .fil-app *,.serie *,.bouton{transition:none!important}
+  .notif,.discussion .fil-app .bulle,.discussion .fil-app .selfie,.discussion .fil-app .carte-seance{opacity:1;filter:none;transform:none}
+  .ecrit i{animation:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-haltere" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></symbol>
+<symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-coche" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="i-lecture" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-moins" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-envoi" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-maison" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-couverts" viewBox="0 0 24 24"><path d="M6 3v7a3 3 0 0 0 6 0V3M9 3v18M18 21V3c-2.5 1-3.5 4-3.5 7.5 0 2 1.5 3.5 3.5 3.5"/></symbol>
+<symbol id="i-courbe" viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8"/></symbol>
+<symbol id="i-gauche" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-groupe" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.6.8 2.6 2.6 3 5.2"/></symbol>
+<symbol id="i-liste" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5.5H5.5A1.5 1.5 0 0 0 4 7v12.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H17M8 12h8M8 16h5"/></symbol>
+<symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+<symbol id="i-appareil" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+<symbol id="i-trophee" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z"/></symbol>
+<symbol id="assiette" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E9E5DC"/><circle cx="50" cy="50" r="42" fill="#F6F5F1"/><circle cx="37" cy="58" r="18" fill="#FBF8EE"/><g transform="rotate(16 60 34)"><rect x="45" y="24" width="30" height="19" rx="7" fill="#EF8A5B"/><path d="M53 25l-3 17M61 25l-3 17M69 25l-3 17" stroke="#F8B996" stroke-width="2" fill="none"/></g><circle cx="66" cy="64" r="7" fill="#4C8A3C"/><circle cx="73" cy="57" r="6" fill="#5E9F49"/><circle cx="60" cy="72" r="6" fill="#5E9F49"/><ellipse cx="48" cy="80" rx="8" ry="4.5" fill="#B9D36C" transform="rotate(-18 48 80)"/></symbol>
+</defs></svg>
+
+<section class="accueil">
+  <div class="mur">
+    <header class="entete">
+      <a class="marque" href="./" aria-label="CoachPlanning, accueil"><img src="images/icone.svg" alt="" width="40" height="40">CoachPlanning</a>
+      <nav class="liens" aria-label="Navigation principale">
+        <a class="masquer" href="#coachs">Espace coach</a>
+        <a class="bouton clair" href="connexion.html">Se connecter</a>
+      </nav>
+    </header>
+    <div class="scene">
+      <div class="gauche">
+        <h1><span>Le programme de ton coach.</span> <em>Validé série par série.</em></h1>
+        <p class="chapeau">Ton coach prépare tes séances, tu notes chaque série dans l’app. Il voit ta progression, tu vois ton calendrier, et vous vous écrivez quand il faut.</p>
+        <form class="code" action="connexion.html" method="get">
+          <label for="code-accueil">Ton coach t’a donné un code ?</label>
+          <div class="code-ligne">
+            <input id="code-accueil" name="code" size="6" placeholder="Ex. 4F9A2C" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="code-aide">
+            <button class="bouton" type="submit" id="rejoindre">Rejoindre</button>
+          </div>
+          <small id="code-aide">Pas de code ? Demande-le à ton coach. Tu es coach ? <a href="connexion.html?role=coach">Crée ton espace</a>.</small>
+        </form>
+        <div class="pile" data-pile aria-label="Exemples de notifications de l’app">
+          <div class="notif"><span class="pastille orange"><svg class="icone"><use href="#i-haltere"/></svg></span><b>Ton coach a modifié Push B</b><small class="tab">18:02</small><span>Développé couché : 4 séries au lieu de 3.</span></div>
+          <div class="notif"><span class="pastille bleu"><svg class="icone"><use href="#i-calendrier"/></svg></span><b>Séance avec ton coach samedi</b><small class="tab">10:00</small><span>À la salle, 60 minutes.</span></div>
+          <div class="notif"><span class="pastille"><svg class="icone"><use href="#i-message"/></svg></span><b>Ton coach&nbsp;: «&nbsp;Belle séance&nbsp;!&nbsp;»</b><small class="tab">19:05</small><span>On monte à 85 kg au couché lundi.</span></div>
+        </div>
+      </div>
+
+      <div class="colonne-tel">
+        <div class="tel" data-tel>
+          <button type="button" class="coque" aria-label="Écran suivant de l’app">
+            <!-- impeccable-disable-next-line cramped-padding: l’écran du téléphone remplit sa vitre, comme un vrai écran -->
+            <span class="vitre"><span class="piste">
+              <!-- 1. Aujourd'hui -->
+              <span class="ecran" aria-hidden="true"><span class="page">
+                <span class="date">Jeudi 26 novembre</span>
+                <span class="h4">Salut Thomas</span>
+                <span class="carton actif">
+                  <span class="ligne"><span class="lbl">Aujourd’hui</span><span class="puce">Semaine 3/8</span></span>
+                  <span class="gros">Push B</span>
+                  <span class="ligne"><span>Développé couché</span><span class="disc">12 / 10 / 8 / 8</span></span>
+                  <span class="ligne"><span>Incliné haltères</span><span class="disc">3 × 10</span></span>
+                  <span class="ligne"><span>Élévations latérales</span><span class="disc">4 × 15</span></span>
+                  <span class="btn-app">Commencer la séance</span>
+                </span>
+                <span class="carton"><span class="ligne" style="justify-content:flex-start;gap:8px"><span class="case bleu"><svg class="icone"><use href="#i-calendrier"/></svg></span><span><b>Séance avec ton coach</b><br><span class="disc">Samedi 28 nov. · 10:00 · à la salle</span></span></span></span>
+                <span class="carton">
+                  <span class="ligne"><span class="lbl">Nutrition du jour</span><span class="disc">1 640 / 2 400 kcal</span></span>
+                  <span class="barre"><i style="width:68%"></i></span>
+                  <span class="ligne"><span>Protéines</span><span class="disc">128 / 164 g</span></span>
+                  <span class="barre bleu"><i style="width:78%"></i></span>
+                </span>
+              </span>
+              <span class="onglets"><span class="on"><svg class="icone"><use href="#i-maison"/></svg>Accueil</span><span><svg class="icone"><use href="#i-calendrier"/></svg>Séances</span><span><svg class="icone"><use href="#i-couverts"/></svg>Nutrition</span><span><svg class="icone"><use href="#i-message"/></svg>Coach</span><span><svg class="icone"><use href="#i-courbe"/></svg>Progrès</span></span></span>
+
+              <!-- 2. La série -->
+              <span class="ecran" aria-hidden="true"><span class="page">
+                <span class="ligne"><span class="disc" style="display:flex;align-items:center;gap:2px"><svg class="icone" style="font-size:13px"><use href="#i-gauche"/></svg>Push B</span><span class="disc">1 / 6</span></span>
+                <span class="h4">Développé couché</span>
+                <span class="disc">4 séries · 12 / 10 / 8 / 8 · repos 2:30</span>
+                <span class="carton" style="background:#F4F4F1;border:0">« Coudes à 45°, pause d’une seconde en bas. » <b>Ton coach</b></span>
+                <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 1</b><span class="tab"><b>80 kg × 12</b></span></span>
+                <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 2</b><span class="tab"><b>82,5 kg × 10</b></span></span>
+                <span class="carton actif" style="padding:0;gap:0;overflow:hidden">
+                  <span class="ligne" style="padding:8px 10px 0"><b>Série 3</b><span class="disc">objectif 8</span></span>
+                  <span class="compteur" style="padding:6px 10px"><small>Poids (kg)</small><span class="val"><span class="rond"><svg class="icone"><use href="#i-moins"/></svg></span><strong>85</strong><span class="rond"><svg class="icone"><use href="#i-plus"/></svg></span></span></span>
+                  <span class="compteur" style="padding:2px 10px 8px"><small>Reps · la dernière fois 8</small><span class="val"><span class="rond"><svg class="icone"><use href="#i-moins"/></svg></span><strong class="ombre">8</strong><span class="rond"><svg class="icone"><use href="#i-plus"/></svg></span></span></span>
+                  <span class="btn-app" style="border-radius:0">Valider la série</span>
+                </span>
+              </span></span>
+
+              <!-- 3. Calendrier -->
+              <span class="ecran" aria-hidden="true"><span class="page">
+                <span class="h4">Séances</span>
+                <span class="carton">
+                  <span class="ligne" style="justify-content:center"><b>novembre 2026</b></span>
+                  <span class="mois">
+                    <span class="t">L</span><span class="t">M</span><span class="t">M</span><span class="t">J</span><span class="t">V</span><span class="t">S</span><span class="t">D</span>
+                    <span class="j"><b>9</b><i><span class="pt f"></span></i></span><span class="j"><b>10</b><i><span class="pt f"></span></i></span><span class="j"><b>11</b><i><span class="pt f"></span></i></span><span class="j"><b>12</b><i><span class="pt f"></span></i></span><span class="j"><b>13</b><i><span class="pt f"></span></i></span><span class="j"><b>14</b><i><span class="pt c"></span></i></span><span class="j"><b>15</b><i></i></span>
+                    <span class="j"><b>16</b><i><span class="pt f"></span></i></span><span class="j"><b>17</b><i><span class="pt f"></span></i></span><span class="j"><b>18</b><i><span class="pt f"></span></i></span><span class="j"><b>19</b><i><span class="pt f"></span></i></span><span class="j"><b>20</b><i><span class="pt f"></span></i></span><span class="j"><b>21</b><i><span class="pt c"></span></i></span><span class="j"><b>22</b><i></i></span>
+                    <span class="j"><b>23</b><i><span class="pt f"></span></i></span><span class="j"><b>24</b><i><span class="pt f"></span></i></span><span class="j"><b>25</b><i><span class="pt f"></span></i></span><span class="j auj"><b>26</b><i><span class="pt p"></span></i></span><span class="j"><b>27</b><i><span class="pt p"></span></i></span><span class="j sel"><b>28</b><i><span class="pt c"></span></i></span><span class="j"><b>29</b><i></i></span>
+                    <span class="j"><b>30</b><i><span class="pt p"></span></i></span><span class="j"></span><span class="j"></span><span class="j"></span><span class="j"></span><span class="j"></span><span class="j"></span>
+                  </span>
+                  <span class="legende-app"><span><span class="pt p"></span>Prévue</span><span><span class="pt f"></span>Faite</span><span><span class="pt c"></span>Avec ton coach</span></span>
+                </span>
+                <span class="carton">
+                  <b style="font-size:12px">Samedi 28 novembre</b>
+                  <span class="ligne" style="justify-content:flex-start;gap:8px"><span class="case bleu"><svg class="icone"><use href="#i-calendrier"/></svg></span><span><b>Avec ton coach · 10:00</b><br><span class="disc">60 min · à la salle · on travaille le squat</span></span></span>
+                </span>
+              </span>
+              <span class="onglets"><span><svg class="icone"><use href="#i-maison"/></svg>Accueil</span><span class="on"><svg class="icone"><use href="#i-calendrier"/></svg>Séances</span><span><svg class="icone"><use href="#i-couverts"/></svg>Nutrition</span><span><svg class="icone"><use href="#i-message"/></svg>Coach</span><span><svg class="icone"><use href="#i-courbe"/></svg>Progrès</span></span></span>
+
+              <!-- 4. Messages -->
+              <span class="ecran" aria-hidden="true"><span class="page">
+                <span class="ligne" style="justify-content:flex-start;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--filet)"><span class="case" style="background:var(--encre);color:#fff;border-radius:50%;font-weight:800;font-size:10px">C</span><b style="font-size:13px">Ton coach</b></span>
+                <span class="fil-app">
+                  <span class="selfie"></span>
+                  <span class="carte-seance"><b><svg class="icone"><use href="#i-haltere"/></svg>Push B validée</b><span class="disc">58 min · 18 séries</span></span>
+                  <span class="bulle moi">Grosse séance, j’ai tenu 85 kg sur 8 !</span>
+                  <span class="bulle coach">Bravo. On garde 85 kg lundi et on vise 10 reps sur la dernière série.</span>
+                </span>
+              </span>
+              <span class="saisie" style="bottom:52px"><span>Écris à ton coach…</span><i><svg class="icone"><use href="#i-envoi"/></svg></i></span>
+              <span class="onglets"><span><svg class="icone"><use href="#i-maison"/></svg>Accueil</span><span><svg class="icone"><use href="#i-calendrier"/></svg>Séances</span><span><svg class="icone"><use href="#i-couverts"/></svg>Nutrition</span><span class="on"><svg class="icone"><use href="#i-message"/></svg>Coach</span><span><svg class="icone"><use href="#i-courbe"/></svg>Progrès</span></span></span>
+
+              <!-- 5. Nutrition -->
+              <span class="ecran" aria-hidden="true"><span class="page">
+                <span class="h4">Nutrition</span>
+                <span class="carton">
+                  <span class="ligne"><span><b style="font-size:20px">760</b> <span class="disc">kcal restantes</span></span><span class="disc">1 640 / 2 400</span></span>
+                  <span class="barre"><i style="width:68%"></i></span>
+                  <span class="ligne"><span>Protéines <b>128/164 g</b></span><span>Glucides <b>172/270 g</b></span></span>
+                </span>
+                <span class="carton">
+                  <span class="ligne" style="justify-content:flex-start;gap:9px"><svg class="assiette" aria-hidden="true"><use href="#assiette"/></svg><span><b>Bowl saumon, riz</b><br><span class="disc">Déjeuner · 12:45</span><br><span class="puce">Estimation IA</span></span></span>
+                  <span class="ligne"><span>605 kcal</span><span>40 g P</span><span>57 g G</span><span>22 g L</span></span>
+                </span>
+                <span class="btn-app">Ajouter un repas</span>
+                <span class="prive"><svg class="icone"><use href="#i-cadenas"/></svg><span>Tes repas restent privés. Ton coach voit seulement si tu atteins tes objectifs.</span></span>
+              </span>
+              <span class="onglets"><span><svg class="icone"><use href="#i-maison"/></svg>Accueil</span><span><svg class="icone"><use href="#i-calendrier"/></svg>Séances</span><span class="on"><svg class="icone"><use href="#i-couverts"/></svg>Nutrition</span><span><svg class="icone"><use href="#i-message"/></svg>Coach</span><span><svg class="icone"><use href="#i-courbe"/></svg>Progrès</span></span></span>
+            </span></span>
+          </button>
+          <div class="commandes">
+          <div class="points" role="group" aria-label="Écrans de l’app">
+            <button type="button" data-titre="Ta séance du jour" aria-label="Écran 1 sur 5 : ta séance du jour"><span></span></button>
+            <button type="button" data-titre="Chaque série validée" aria-label="Écran 2 sur 5 : chaque série validée"><span></span></button>
+            <button type="button" data-titre="Ton calendrier de séances" aria-label="Écran 3 sur 5 : ton calendrier de séances"><span></span></button>
+            <button type="button" data-titre="Ton coach, à portée de message" aria-label="Écran 4 sur 5 : ton coach, à portée de message"><span></span></button>
+            <button type="button" data-titre="Tes repas, chiffrés et privés" aria-label="Écran 5 sur 5 : tes repas, chiffrés et privés"><span></span></button>
+          </div>
+          </div>
+          <p class="legende" aria-live="off">Ta séance du jour</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="coachs" id="coachs" aria-labelledby="titre-coachs">
+  <div class="mur">
+    <div class="tete">
+      <h2 class="titre-section" id="titre-coachs">Coach : tous tes clients, un seul espace.</h2>
+      <p>Tu crées les programmes, tu planifies les séances que vous faites ensemble, tu réponds à tes coachés. Eux valident chaque série dans l’app : tu vois qui progresse sans courir après personne.</p>
+    </div>
+    <div class="navigateur">
+      <div class="barre-nav" aria-hidden="true"><i></i><i></i><i></i><span class="adresse">Espace coach</span></div>
+      <div class="cadre-coach" data-cadre>
+        <div class="ecran-coach" data-ecran-coach role="img" aria-label="Aperçu de l’espace coach : la liste des coachés avec leurs séances de la semaine, leurs objectifs nutrition atteints et leur poids, et à droite les réglages du coaché sélectionné.">
+          <div class="ec">
+            <div class="ec-menu">
+              <div class="m" style="color:#fff;font-weight:800;letter-spacing:-.01em;margin-bottom:10px;display:flex;align-items:center;gap:6px"><img src="images/icone.svg" alt="" width="18" height="18">CoachPlanning</div>
+              <div class="m"><svg class="icone"><use href="#i-maison"/></svg>Tableau de bord</div>
+              <div class="m on"><svg class="icone"><use href="#i-groupe"/></svg>Coachés</div>
+              <div class="m"><svg class="icone"><use href="#i-message"/></svg>Messages<em>3</em></div>
+              <div class="m"><svg class="icone"><use href="#i-liste"/></svg>Programmes</div>
+              <div class="m"><svg class="icone"><use href="#i-calendrier"/></svg>Agenda</div>
+              <div class="m"><svg class="icone"><use href="#i-reglages"/></svg>Réglages</div>
+              <div class="code-c">Code d’invitation<b class="tab">4F9A2C</b></div>
+            </div>
+            <div class="ec-main">
+              <div class="h"><b>Coachés</b><span class="demo">Données de démonstration</span></div>
+              <div class="ec-corps">
+                <!-- impeccable-disable-next-line cramped-padding: tableau bord à bord dans sa carte, les cellules ont leur marge -->
+                <div class="ec-table">
+                  <table>
+                    <thead><tr><th>Coaché</th><th>Objectif</th><th>Séances</th><th>Protéines</th><th>Poids</th><th>Dernière séance</th></tr></thead>
+                    <tbody>
+                      <tr class="sel"><td><span class="av">TR</span><b>Thomas R.</b></td><td>Sèche</td><td>3 / 4</td><td>6 / 7 j</td><td>82,4 kg</td><td>Aujourd’hui</td></tr>
+                      <tr><td><span class="av">SD</span><b>Sofiane D.</b></td><td>Maintien</td><td>2 / 3</td><td>5 / 7 j</td><td>76,8 kg</td><td>Hier</td></tr>
+                      <tr><td><span class="av">IT</span><b>Inès T.</b></td><td>Sèche</td><td>3 / 3</td><td>4 / 7 j</td><td>61,2 kg</td><td>Hier</td></tr>
+                      <tr><td><span class="av">LM</span><b>Léa M.</b></td><td>Prise</td><td>1 / 3</td><td>2 / 7 j</td><td>57,5 kg</td><td>Il y a 3 j</td></tr>
+                      <tr><td><span class="av">NK</span><b>Nora K.</b></td><td>Prise</td><td>4 / 4</td><td>7 / 7 j</td><td>62,0 kg</td><td>Aujourd’hui</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="ec-panneau">
+                  <div style="display:flex;align-items:center;gap:10px"><span class="av" style="width:38px;height:38px;font-size:13px;margin:0">TR</span><div><b style="font-size:17px">Thomas R.</b><div class="demo">Sèche · 28 ans · 82,4 kg</div></div></div>
+                  <div class="ec-onglets"><span>Suivi</span><span class="on">Réglages</span><span>Programme</span></div>
+                  <div><div class="ec-l">Objectif</div><div class="ec-seg"><span class="on">Sèche</span><span>Maintien</span><span>Prise</span></div></div>
+                  <div><div class="ec-l">Calories par jour</div><div class="ec-champ"><b class="tab">2 400</b><small>Calcul automatique, ou impose ta cible.</small></div></div>
+                  <div><div class="ec-l">Protéines</div><div class="ec-champ"><b class="tab">2,0</b><small>g par kg, soit <b style="border:0;width:auto;padding:0">164 g</b> par jour</small></div></div>
+                  <div><div class="ec-l">Note privée</div><div class="ec-note">Épaule droite fragile : pas de dips lourds.</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="glisser" data-glisser>Fais glisser l’aperçu pour voir tout l’espace.</p>
+    <ul class="outils">
+      <li><svg class="icone"><use href="#i-liste"/></svg><span><b>Programmes série par série</b><span>Séances, jours, reps visées pour chaque série, repos et consignes. Tu modifies, ton coaché le voit aussitôt.</span></span></li>
+      <li><svg class="icone"><use href="#i-calendrier"/></svg><span><b>Agenda</b><span>Tes séances avec chaque coaché, dans son calendrier.</span></span></li>
+      <li><svg class="icone"><use href="#i-haltere"/></svg><span><b>Séances de tes coachés</b><span>Chaque série validée, la régularité de la semaine.</span></span></li>
+      <li><svg class="icone"><use href="#i-reglages"/></svg><span><b>Réglages par coaché</b><span>Objectif, calories, protéines, programme, note privée.</span></span></li>
+      <li><svg class="icone"><use href="#i-message"/></svg><span><b>Messages</b><span>Un fil par coaché pour tes conseils, avec ses photos après la séance.</span></span></li>
+      <li><svg class="icone"><use href="#i-cadenas"/></svg><span><b>Respect de la vie privée</b><span>Tu vois les objectifs atteints, jamais le détail des repas.</span></span></li>
+    </ul>
+    <div class="action"><a class="bouton" href="connexion.html?role=coach">Créer mon espace coach</a><a class="bouton clair" href="connexion.html">Se connecter</a></div>
+  </div>
+</section>
+
+<section class="atouts" aria-labelledby="titre-atouts">
+  <h2 id="titre-atouts">Tout ton suivi, dans une app.</h2>
+  <div class="defile" data-defile>
+    <div class="atout"><div class="visuel v-orange"><div class="mini">
+      <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 1</b><b class="tab">80 kg × 12</b></span>
+      <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 2</b><b class="tab">82,5 kg × 10</b></span>
+      <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 3</b><b class="tab">85 kg × 8</b></span>
+    </div></div><h3>Chaque série validée, poids et reps</h3></div>
+    <div class="atout"><div class="visuel v-bleu"><div class="mini">
+      <span class="ligne"><b>Push B</b><span class="puce bleu">Modifié à l’instant</span></span>
+      <span class="ligne"><span>Développé couché</span><span class="disc">12 / 10 / 8 / 8</span></span>
+      <span class="ligne"><span>Incliné haltères</span><span class="disc">3 × 10</span></span>
+      <span class="ligne"><span>Dips lestés</span><span class="disc">3 × 8</span></span>
+    </div></div><h3>Le programme de ton coach, à jour en direct</h3></div>
+    <div class="atout"><div class="visuel v-gris"><div class="mini">
+      <span class="ligne"><b>Samedi 28 novembre</b></span>
+      <span class="ligne" style="justify-content:flex-start;gap:10px"><span class="case bleu" style="width:34px;height:34px;font-size:18px"><svg class="icone"><use href="#i-calendrier"/></svg></span><span><b>Avec ton coach · 10:00</b><br><span class="disc">60 min · à la salle</span></span></span>
+    </div></div><h3>Tes séances avec ton coach au calendrier</h3></div>
+    <div class="atout"><div class="visuel v-plat"><div class="photo-calc">
+      <div class="viseur"><svg class="assiette-grande" aria-hidden="true"><use href="#assiette"/></svg><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="declic" aria-hidden="true"></span></div>
+      <div class="resultat"><span><b class="tab">605</b> kcal</span><span class="prot"><b class="tab">40 g</b> protéines</span></div>
+    </div></div><h3>Prends ton assiette en photo : calories et protéines calculées</h3></div>
+    <div class="atout"><div class="visuel v-orange"><div class="mini">
+      <span class="bulle moi" style="font-size:13px">Je peux remplacer les dips ? Mon épaule tire.</span>
+      <span class="bulle coach" style="font-size:13px">Oui : pompes lestées, 3 × 10. Je mets le programme à jour.</span>
+    </div></div><h3>Une messagerie simple avec ton coach</h3></div>
+    <div class="atout"><div class="visuel v-bleu"><div class="mini">
+      <span class="ligne"><span>Développé couché</span><b class="tab">85 kg × 8</b></span>
+      <span class="ligne"><span>Squat</span><b class="tab">120 kg × 5</b></span>
+      <span class="ligne"><span>Tractions lestées</span><b class="tab">+15 kg × 6</b></span>
+    </div></div><h3>Tes meilleures séries, séance après séance</h3></div>
+  </div>
+</section>
+
+<section class="scene-texte" aria-labelledby="titre-serie">
+  <div>
+    <h2 class="titre-section" id="titre-serie">Une série validée en deux gestes.</h2>
+    <p>Le poids et les reps de la dernière fois s’affichent en gris. Tu ajustes avec − et +, tu valides, et le repos se lance tout seul. Ton coach retrouve chaque série dans son espace.</p>
+  </div>
+  <div class="tel">
+    <div class="coque serie" data-serie role="img" aria-label="Démonstration : le poids passe de 82,5 à 85 kg, la série est validée et le repos de 2 minutes 30 démarre.">
+      <!-- impeccable-disable-next-line cramped-padding: l’écran du téléphone remplit sa vitre, comme un vrai écran -->
+      <span class="vitre"><span class="ecran"><span class="page">
+        <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+        <span class="ligne"><span class="disc" style="display:flex;align-items:center;gap:2px"><svg class="icone" style="font-size:13px"><use href="#i-gauche"/></svg>Push B</span><span class="disc">1 / 6</span></span>
+        <span class="h4">Développé couché</span>
+        <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+        <span class="disc">4 séries · 12 / 10 / 8 / 8 · repos 2:30</span>
+        <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+        <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 1</b><b class="tab">80 kg × 12</b></span>
+        <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+        <span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 2</b><b class="tab">82,5 kg × 10</b></span>
+        <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+        <span class="nouvelle"><span><span class="fait"><svg class="icone"><use href="#i-coche"/></svg><b>Série 3</b><b class="tab">85 kg × 8</b></span></span></span>
+        <span class="repli"><span>
+          <span class="carton actif" style="padding:0;gap:0;overflow:hidden">
+            <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+            <span class="ligne" style="padding:8px 10px 0"><b>Série 3</b><span class="disc">objectif 8</span></span>
+            <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+            <span class="compteur" style="padding:6px 10px"><small>Poids (kg) · la dernière fois 82,5</small><span class="val"><span class="rond"><svg class="icone"><use href="#i-moins"/></svg></span><strong class="val-poids" style="position:relative"><b class="avant">82,5</b><b class="apres">85</b></strong><span class="rond rond-plus"><svg class="icone"><use href="#i-plus"/></svg></span></span></span>
+            <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+            <span class="compteur" style="padding:2px 10px 8px"><small>Reps · la dernière fois 8</small><span class="val"><span class="rond"><svg class="icone"><use href="#i-moins"/></svg></span><strong>8</strong><span class="rond"><svg class="icone"><use href="#i-plus"/></svg></span></span></span>
+            <span class="btn-app" style="border-radius:0">Valider la série</span>
+          </span>
+        </span></span>
+        <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+        <span class="carton" style="opacity:.55"><span class="ligne"><b>Série 4</b><span class="disc">objectif 8</span></span></span>
+      </span>
+      <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+      <span class="repos"><span class="ligne"><span class="disc" style="display:flex;align-items:center;gap:4px"><svg class="icone"><use href="#i-horloge"/></svg>Repos</span><strong data-chrono>2:30</strong></span><span class="barre"><i data-barre style="width:100%"></i></span></span>
+      </span></span>
+    </div>
+  </div>
+</section>
+
+<section class="scene-texte inverse" aria-labelledby="titre-discussion">
+  <div class="tel">
+    <div class="coque discussion" data-discussion role="img" aria-label="Démonstration d’une conversation : le coaché envoie une photo après sa séance et sa séance validée, son coach lui répond avec un conseil.">
+      <!-- impeccable-disable-next-line cramped-padding: l’écran du téléphone remplit sa vitre, comme un vrai écran -->
+      <span class="vitre"><span class="ecran"><span class="page" style="background:#fff">
+        <span class="ligne" style="justify-content:flex-start;gap:8px;padding-bottom:6px;border-bottom:1px solid var(--filet)"><span class="case" style="background:var(--encre);color:#fff;border-radius:50%;font-weight:800;font-size:10px">C</span><b style="font-size:13px">Ton coach</b></span>
+        <span class="fil-app" data-fil></span>
+      </span>
+      <!-- impeccable-disable-next-line undersized-ui-text, tiny-text: écran de téléphone dessiné à l’échelle d’une capture -->
+      <span class="saisie"><span>Écris à ton coach…</span><i><svg class="icone"><use href="#i-envoi"/></svg></i></span>
+      </span></span>
+    </div>
+  </div>
+  <div>
+    <h2 class="titre-section" id="titre-discussion">Ton coach te répond.</h2>
+    <p>Après ta séance, envoie-lui une photo de toi et un mot. Il te répond avec un conseil, ajuste ton programme si besoin, et tu le vois aussitôt dans l’app.</p>
+  </div>
+</section>
+
+
+<section class="final" aria-labelledby="titre-final">
+  <div>
+    <h2 class="titre-section" id="titre-final">Ton coach prépare. Toi, tu valides.</h2>
+    <p>Crée ton compte avec le code de ton coach : ton programme t’attend dans l’app.</p>
+  </div>
+  <form class="code" action="connexion.html" method="get">
+    <label for="code-fin">Code de ton coach</label>
+    <div class="code-ligne">
+      <input id="code-fin" name="code" size="6" aria-describedby="code-fin-aide" placeholder="Ex. 4F9A2C" maxlength="6" pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <button class="bouton" type="submit">Rejoindre</button>
+    </div>
+    <small class="bientot" id="code-fin-aide">L’app arrive bientôt sur l’App Store et Google Play.</small>
+  </form>
+</section>
+
+<!-- impeccable-disable-next-line tight-leading: slogan en très gros caractères, interligne serré voulu comme pour un titre -->
+<section class="slogan"><p>CoachPlanning, le programme de ton coach <em>série par série.</em></p></section>
+
+<footer class="pied"><span>© 2026 CoachPlanning</span><span>Contact : [À COMPLÉTER]</span><a href="#">Mentions légales [À COMPLÉTER]</a><a href="#">Confidentialité [À COMPLÉTER]</a></footer>
+
+<script>
+{
+// ?calme dans l'adresse : comme « réduire les animations » (pages figées pour les captures et les tests).
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('calme');
+const attendre = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const observer = (el, seuil, f) => new IntersectionObserver(([e]) => f(e.isIntersecting), { threshold: seuil }).observe(el);
+
+// ---------- Téléphone de l'accueil : cinq écrans qui glissent tout seuls ----------
+const DUREE = 3500;
+const tel = document.querySelector('[data-tel]');
+const coque = tel.querySelector('.coque');
+const piste = tel.querySelector('.piste');
+const points = [...tel.querySelectorAll('.points button')];
+const legende = tel.querySelector('.legende');
+let index = 0, minuteur, pause = false, visible = true;
+// La légende n'est annoncée que quand l'utilisateur change d'écran lui-même.
+function aller(n, parUtilisateur = false) {
+  index = (n + points.length) % points.length;
+  legende.setAttribute('aria-live', parUtilisateur ? 'polite' : 'off');
+  piste.style.transform = `translateX(-${index * 100}%)`;
+  points.forEach((p, k) => p.setAttribute('aria-current', String(k === index)));
+  legende.textContent = points[index].dataset.titre;
+  relancer();
+}
+function relancer() {
+  clearTimeout(minuteur);
+  if (!pause && visible && !calme) minuteur = setTimeout(() => aller(index + 1), DUREE);
+}
+let depart = null;
+coque.addEventListener('pointerdown', (e) => { depart = e.clientX; });
+coque.addEventListener('click', (e) => {
+  const dx = depart === null ? 0 : e.clientX - depart;
+  depart = null;
+  aller(Math.abs(dx) > 40 ? index + (dx < 0 ? 1 : -1) : index + 1, true); // glisser du doigt, ou toucher pour avancer
+});
+points.forEach((p, n) => p.addEventListener('click', () => aller(n, true)));
+for (const [ev, v] of [['mouseenter', true], ['mouseleave', false], ['focusin', true], ['focusout', false]])
+  tel.addEventListener(ev, () => { pause = v; relancer(); });
+document.addEventListener('visibilitychange', () => { pause = document.hidden; relancer(); });
+observer(tel, 0.3, (v) => { visible = v; relancer(); });
+aller(0);
+
+// ---------- Notifications : elles tombent une à une quand la pile entre à l'écran ----------
+const pile = document.querySelector('[data-pile]');
+const notifs = [...pile.querySelectorAll('.notif')];
+if (calme) notifs.forEach((n) => n.classList.add('vue'));
+else {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    notifs.forEach((n, k) => setTimeout(() => n.classList.add('vue'), 500 + k * 650));
+  }, { threshold: 0.15 });
+  io.observe(pile);
+}
+
+// ---------- Code du coach : message clair si le code n'a pas 6 caractères ----------
+for (const form of document.querySelectorAll('form.code')) {
+  form.noValidate = true;
+  const champ = form.querySelector('input');
+  const aide = form.querySelector('small');
+  const texte = aide.innerHTML;
+  form.addEventListener('submit', (e) => {
+    const code = champ.value.trim().toUpperCase();
+    if (/^[A-Z0-9]{6}$/.test(code)) { champ.value = code; return; }
+    e.preventDefault();
+    champ.setAttribute('aria-invalid', 'true');
+    aide.textContent = code ? 'Le code de ton coach fait 6 caractères, lettres et chiffres.' : 'Entre le code à 6 caractères que ton coach t’a donné.';
+    aide.classList.add('erreur');
+    champ.focus();
+  });
+  champ.addEventListener('input', () => {
+    if (!champ.hasAttribute('aria-invalid')) return;
+    champ.removeAttribute('aria-invalid'); aide.innerHTML = texte; aide.classList.remove('erreur');
+  });
+}
+
+// ---------- Bande des fonctions : sans fin, et on peut la faire glisser ----------
+const defile = document.querySelector('[data-defile]');
+defile.insertAdjacentHTML('beforeend', [...defile.children].map((c) => c.outerHTML.replace('class="atout"', 'class="atout" aria-hidden="true"')).join(''));
+const cartes = [...defile.children];
+const VITESSE = calme ? 0 : 0.04; // 40 px par seconde
+let survol = false;
+for (const [ev, v] of [['mouseenter', true], ['mouseleave', false], ['focusin', true], ['focusout', false]]) defile.addEventListener(ev, () => { survol = v; });
+let places = [], tour = 1, largeur = 0;
+const mesurer = () => {
+  places = cartes.map((c) => c.offsetLeft);
+  const derniere = cartes[cartes.length - 1];
+  tour = derniere.offsetLeft + derniere.offsetWidth + parseFloat(getComputedStyle(defile).columnGap) - places[0];
+  largeur = derniere.offsetWidth;
+};
+mesurer();
+addEventListener('resize', mesurer);
+let decalage = 0, elan = 0, tenu = null, avant = performance.now(), bandeVisible = false;
+const placer = () => cartes.forEach((c, i) => {
+  const x = ((((places[i] - decalage + largeur) % tour) + tour) % tour) - largeur;
+  c.style.transform = `translate3d(${x - places[i]}px,0,0)`;
+});
+defile.addEventListener('pointerdown', (e) => { tenu = { x: e.clientX, decalage, t: e.timeStamp, id: e.pointerId }; elan = 0; });
+defile.addEventListener('pointermove', (e) => {
+  if (!tenu || e.pointerId !== tenu.id) return;
+  if (!defile.classList.contains('tenu') && Math.abs(e.clientX - tenu.x) > 4) { defile.classList.add('tenu'); defile.setPointerCapture(e.pointerId); }
+  const nouveau = tenu.decalage - (e.clientX - tenu.x);
+  elan = (nouveau - decalage) / Math.max(1, e.timeStamp - tenu.t);
+  decalage = nouveau; tenu.t = e.timeStamp;
+});
+const lacher = () => { tenu = null; defile.classList.remove('tenu'); };
+defile.addEventListener('pointerup', lacher);
+defile.addEventListener('pointercancel', lacher);
+function avancer(t) {
+  const dt = Math.min(t - avant, 50);
+  avant = t;
+  if (!tenu) { decalage += ((survol ? 0 : VITESSE) + elan) * dt; elan *= Math.pow(0.995, dt); if (Math.abs(elan) < 0.005) elan = 0; }
+  placer();
+  if (bandeVisible || tenu || elan) requestAnimationFrame(avancer);
+}
+placer();
+observer(defile, 0, (v) => { const rel = !bandeVisible && v; bandeVisible = v; if (rel) { avant = performance.now(); requestAnimationFrame(avancer); } });
+
+// ---------- Valider une série : le poids monte, la série se valide, le repos démarre ----------
+const serie = document.querySelector('[data-serie]');
+const chrono = serie.querySelector('[data-chrono]');
+const barre = serie.querySelector('[data-barre]');
+const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+let serieVisible = false, serieEnCours = false;
+async function jouerSerie() {
+  serieEnCours = true;
+  while (serieVisible) {
+    serie.className = 'coque serie remise fondu';
+    chrono.textContent = '2:30'; barre.style.width = '100%';
+    await attendre(60);
+    serie.classList.remove('remise', 'fondu');
+    for (const [ms, cls] of [[1100, 'plus'], [1300, 'valide'], [450, 'ferme'], [500, 'repos-on']]) {
+      await attendre(ms);
+      if (!serieVisible) break;
+      serie.classList.add(cls);
+    }
+    for (let s = 150; s > 141 && serieVisible; s--) { chrono.textContent = mmss(s); barre.style.width = `${(s / 150) * 100}%`; await attendre(1000); }
+    await attendre(800);
+    serie.classList.add('fondu');
+    await attendre(450);
+  }
+  serieEnCours = false;
+}
+if (calme) serie.classList.add('plus', 'ferme', 'repos-on');
+else {
+  observer(serie, 0.5, (v) => { serieVisible = v; if (v && !serieEnCours) jouerSerie(); });
+}
+
+// ---------- Discussion : les messages arrivent un à un ----------
+const fil = document.querySelector('[data-fil]');
+const MESSAGES = [
+  ['moi', '<span class="selfie"></span>'],
+  ['moi', '<span class="carte-seance"><b><svg class="icone"><use href="#i-haltere"/></svg>Push B validée</b><span class="disc">58 min · 18 séries · 8 420 kg</span></span>'],
+  ['moi', '<span class="bulle moi">Grosse séance, j’ai tenu 85 kg sur 8 !</span>'],
+  ['coach', '<span class="bulle coach">Bravo, la photo montre du progrès. Lundi on garde 85 kg et on vise 10 reps sur la dernière série.</span>'],
+  ['moi', '<span class="bulle moi">Ça marche, merci coach.</span>'],
+];
+let discussionVisible = false, discussionEnCours = false;
+async function raconter() {
+  discussionEnCours = true;
+  while (discussionVisible) {
+    fil.innerHTML = '';
+    await attendre(500);
+    for (const [qui, html] of MESSAGES) {
+      if (!discussionVisible) break;
+      if (qui === 'coach') {
+        fil.insertAdjacentHTML('beforeend', '<span class="ecrit"><i></i><i></i><i></i></span>');
+        const ecrit = fil.lastElementChild;
+        await attendre(30); ecrit.classList.add('vue');
+        await attendre(1300); ecrit.remove();
+      } else await attendre(700);
+      fil.insertAdjacentHTML('beforeend', html);
+      const m = fil.lastElementChild;
+      while (fil.scrollHeight > fil.clientHeight && fil.children.length > 1) fil.firstElementChild.remove();
+      await attendre(30);
+      m.classList.add('vue');
+      await attendre(900);
+    }
+    await attendre(3600);
+  }
+  discussionEnCours = false;
+}
+fil.style.cssText = 'flex:1;min-height:0;overflow:hidden;justify-content:flex-end;padding-bottom:56px';
+if (calme) { fil.innerHTML = MESSAGES.map(([, h]) => h).join(''); [...fil.children].forEach((m) => m.classList.add('vue')); }
+else {
+  observer(document.querySelector('[data-discussion]'), 0.5, (v) => { discussionVisible = v; if (v && !discussionEnCours) raconter(); });
+}
+
+// ---------- Espace coach : l'écran garde ses proportions, à l'échelle du cadre ----------
+const cadre = document.querySelector('[data-cadre]');
+const ecranCoach = document.querySelector('[data-ecran-coach]');
+// Jamais plus petit que 78 % : en dessous, l'aperçu défile de côté plutôt que de devenir illisible.
+const glisser = document.querySelector('[data-glisser]');
+const ajuster = () => {
+  const k = Math.max(0.78, Math.min(1, cadre.clientWidth / 1100));
+  ecranCoach.style.zoom = k;
+  glisser.classList.toggle('oui', cadre.scrollWidth > cadre.clientWidth + 2);
+};
+addEventListener('resize', ajuster);
+ajuster();
+}
+</script>
+</body>
+</html>

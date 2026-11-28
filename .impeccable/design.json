@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:37:06.185Z",
+  "title": "Design System: CoachPlanning",
+  "extensions": {
+    "colorMeta": {
+      "fond": {
+        "role": "neutral",
+        "displayName": "Papier",
+        "canonical": "#FAFAF8",
+        "tonalRamp": [
+          "#4B4B4A",
+          "#7D7D7C",
+          "#AFAFAE",
+          "#FAFAF8",
+          "#FCFCFA",
+          "#FDFDFC",
+          "#FEFEFD",
+          "#FFFFFE"
+        ]
+      },
+      "blanc": {
+        "role": "neutral",
+        "displayName": "Blanc",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#4D4D4D",
+          "#808080",
+          "#B3B3B3",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF"
+        ]
+      },
+      "encre": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#050505",
+          "#090909",
+          "#0D0D0D",
+          "#121212",
+          "#595959",
+          "#979797",
+          "#C6C6C6",
+          "#E7E7E7"
+        ]
+      },
+      "encre-survol": {
+        "role": "neutral",
+        "displayName": "Encre survol",
+        "canonical": "#2A2A2A",
+        "tonalRamp": [
+          "#0D0D0D",
+          "#151515",
+          "#1D1D1D",
+          "#2A2A2A",
+          "#6A6A6A",
+          "#A1A1A1",
+          "#CCCCCC",
+          "#EAEAEA"
+        ]
+      },
+      "texte2": {
+        "role": "neutral",
+        "displayName": "Texte secondaire",
+        "canonical": "#4A4A47",
+        "tonalRamp": [
+          "#161615",
+          "#252524",
+          "#343432",
+          "#4A4A47",
+          "#80807E",
+          "#AFAFAE",
+          "#D4D4D3",
+          "#EDEDED"
+        ]
+      },
+      "app-discret": {
+        "role": "neutral",
+        "displayName": "Discret app",
+        "canonical": "#5F5F5F",
+        "tonalRamp": [
+          "#1D1D1D",
+          "#303030",
+          "#434343",
+          "#5F5F5F",
+          "#8F8F8F",
+          "#B9B9B9",
+          "#D9D9D9",
+          "#EFEFEF"
+        ]
+      },
+      "filet": {
+        "role": "neutral",
+        "displayName": "Filet",
+        "canonical": "#E3E3DE",
+        "tonalRamp": [
+          "#444443",
+          "#72726F",
+          "#9F9F9B",
+          "#E3E3DE",
+          "#EBEBE8",
+          "#F3F3F0",
+          "#F8F8F7",
+          "#FCFCFC"
+        ]
+      },
+      "gris": {
+        "role": "neutral",
+        "displayName": "Gris",
+        "canonical": "#EFEFEC",
+        "tonalRamp": [
+          "#484847",
+          "#787876",
+          "#A7A7A5",
+          "#EFEFEC",
+          "#F4F4F2",
+          "#F8F8F7",
+          "#FBFBFA",
+          "#FDFDFD"
+        ]
+      },
+      "orange": {
+        "role": "primary",
+        "displayName": "Orange en cours",
+        "canonical": "#FF5B1F",
+        "tonalRamp": [
+          "#4D1B09",
+          "#802E10",
+          "#B34016",
+          "#FF5B1F",
+          "#FF8C62",
+          "#FFB79C",
+          "#FFD8C9",
+          "#FFEFE9"
+        ]
+      },
+      "orange-texte": {
+        "role": "primary",
+        "displayName": "Orange texte",
+        "canonical": "#B83C0C",
+        "tonalRamp": [
+          "#371204",
+          "#5C1E06",
+          "#812A08",
+          "#B83C0C",
+          "#CD7755",
+          "#E0A994",
+          "#EED0C5",
+          "#F8EBE7"
+        ]
+      },
+      "orange-pale": {
+        "role": "primary",
+        "displayName": "Orange pâle",
+        "canonical": "#FFF0E9",
+        "tonalRamp": [
+          "#4D4846",
+          "#807875",
+          "#B3A8A3",
+          "#FFF0E9",
+          "#FFF5F0",
+          "#FFF8F5",
+          "#FFFBFA",
+          "#FFFEFD"
+        ]
+      },
+      "bleu": {
+        "role": "secondary",
+        "displayName": "Bleu coach",
+        "canonical": "#3B5BFF",
+        "tonalRamp": [
+          "#121B4D",
+          "#1E2E80",
+          "#2940B3",
+          "#3B5BFF",
+          "#768CFF",
+          "#A9B7FF",
+          "#D0D8FF",
+          "#EBEFFF"
+        ]
+      },
+      "bleu-texte": {
+        "role": "secondary",
+        "displayName": "Bleu texte",
+        "canonical": "#2B46D6",
+        "tonalRamp": [
+          "#0D1540",
+          "#16236B",
+          "#1E3196",
+          "#2B46D6",
+          "#6B7EE2",
+          "#A2AEED",
+          "#CCD3F5",
+          "#EAECFB"
+        ]
+      },
+      "bleu-pale": {
+        "role": "secondary",
+        "displayName": "Bleu pâle",
+        "canonical": "#EDF0FF",
+        "tonalRamp": [
+          "#47484D",
+          "#777880",
+          "#A6A8B3",
+          "#EDF0FF",
+          "#F2F5FF",
+          "#F7F8FF",
+          "#FBFBFF",
+          "#FDFEFF"
+        ]
+      },
+      "rouge": {
+        "role": "error",
+        "displayName": "Erreur",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "#360B09",
+          "#5A130F",
+          "#7D1B15",
+          "#B3261E",
+          "#CA6762",
+          "#DEA09C",
+          "#EDCBC9",
+          "#F7E9E8"
+        ]
+      },
+      "coque": {
+        "role": "neutral",
+        "displayName": "Coque",
+        "canonical": "#0B0B0C",
+        "tonalRamp": [
+          "#030304",
+          "#060606",
+          "#080808",
+          "#0B0B0C",
+          "#545455",
+          "#949494",
+          "#C4C4C5",
+          "#E7E7E7"
+        ]
+      },
+      "plat": {
+        "role": "neutral",
+        "displayName": "Plat (assiette du bandeau)",
+        "canonical": "#ECE7DD",
+        "tonalRamp": [
+          "#474542",
+          "#76746F",
+          "#A5A29B",
+          "#ECE7DD",
+          "#F2EEE7",
+          "#F7F4F0",
+          "#FAF9F7",
+          "#FDFDFC"
+        ]
+      },
+      "selfie-ombre": {
+        "role": "neutral",
+        "displayName": "Ombre du selfie (écran dessiné)",
+        "canonical": "#3D3D39",
+        "tonalRamp": [
+          "#121211",
+          "#1F1F1D",
+          "#2B2B28",
+          "#3D3D39",
+          "#777774",
+          "#AAAAA8",
+          "#D0D0CF",
+          "#ECECEB"
+        ]
+      },
+      "viseur": {
+        "role": "neutral",
+        "displayName": "Viseur",
+        "canonical": "#1B1B1A",
+        "tonalRamp": [
+          "#080808",
+          "#0E0E0D",
+          "#131312",
+          "#1B1B1A",
+          "#5F5F5F",
+          "#9B9B9A",
+          "#C8C8C8",
+          "#E8E8E8"
+        ]
+      },
+      "encre-reflet": {
+        "role": "neutral",
+        "displayName": "Reflet d'encre",
+        "canonical": "#2E2E2C",
+        "tonalRamp": [
+          "#0E0E0D",
+          "#171716",
+          "#20201F",
+          "#2E2E2C",
+          "#6D6D6B",
+          "#A3A3A2",
+          "#CDCDCC",
+          "#EAEAEA"
+        ]
+      },
+      "volt-fond": {
+        "role": "neutral",
+        "displayName": "Volt fond (app, sombre)",
+        "canonical": "#101113",
+        "tonalRamp": [
+          "#050506",
+          "#08090A",
+          "#0B0C0D",
+          "#101113",
+          "#58585A",
+          "#969697",
+          "#C6C6C6",
+          "#E7E7E7"
+        ]
+      },
+      "volt-carte": {
+        "role": "neutral",
+        "displayName": "Volt carte (app, sombre)",
+        "canonical": "#18191C",
+        "tonalRamp": [
+          "#070808",
+          "#0C0D0E",
+          "#111214",
+          "#18191C",
+          "#5D5E60",
+          "#999A9B",
+          "#C8C8C9",
+          "#E8E8E8"
+        ]
+      },
+      "volt-encre": {
+        "role": "neutral",
+        "displayName": "Volt encre (app, sombre)",
+        "canonical": "#F4F4F1",
+        "tonalRamp": [
+          "#494948",
+          "#7A7A79",
+          "#ABABA9",
+          "#F4F4F1",
+          "#F7F7F5",
+          "#FAFAF9",
+          "#FCFCFC",
+          "#FEFEFE"
+        ]
+      },
+      "volt-citron": {
+        "role": "primary",
+        "displayName": "Volt citron (app, sombre)",
+        "canonical": "#D4FF3A",
+        "tonalRamp": [
+          "#404D11",
+          "#6A801D",
+          "#94B329",
+          "#D4FF3A",
+          "#E1FF75",
+          "#ECFFA8",
+          "#F5FFD0",
+          "#FBFFEB"
+        ]
+      },
+      "verre": {
+        "role": "neutral",
+        "displayName": "Verre (blanc translucide)",
+        "canonical": "rgba(255,255,255,.58)",
+        "tonalRamp": [
+          "rgba(255,255,255,.2)",
+          "rgba(255,255,255,.3)",
+          "rgba(255,255,255,.4)",
+          "rgba(255,255,255,.5)",
+          "rgba(255,255,255,.58)",
+          "rgba(255,255,255,.62)",
+          "rgba(255,255,255,.75)",
+          "rgba(255,255,255,.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Titre d'accueil",
+        "purpose": "Le titre du premier écran uniquement : deux phrases en bloc, la seconde en orange texte, 4 lignes au plus."
+      },
+      "headline": {
+        "displayName": "Titre de section",
+        "purpose": "Titres de section et slogan final."
+      },
+      "title": {
+        "displayName": "Titre de carte",
+        "purpose": "Cartes du bandeau."
+      },
+      "body": {
+        "displayName": "Texte",
+        "purpose": "Texte courant ; chapeaux en texte secondaire."
+      },
+      "label": {
+        "displayName": "Étiquette",
+        "purpose": "Liens d'en-tête, étiquettes de champ, légende du téléphone."
+      },
+      "code": {
+        "displayName": "Code d'invitation",
+        "purpose": "Le code à 6 caractères du coach."
+      },
+      "code-indice": {
+        "displayName": "Indice du code",
+        "purpose": "Placeholder du champ code."
+      },
+      "display-connexion": {
+        "displayName": "Titre de connexion",
+        "purpose": "Titre de connexion.html."
+      },
+      "slogan": {
+        "displayName": "Slogan",
+        "purpose": "Bande encre finale."
+      },
+      "title-mobile": {
+        "displayName": "Titre de carte mobile",
+        "purpose": "Sous 520 px."
+      },
+      "marque": {
+        "displayName": "Marque",
+        "purpose": "Nom CoachPlanning dans l'en-tête."
+      },
+      "notif-titre": {
+        "displayName": "Titre de notification",
+        "purpose": "Notifications de l'accueil."
+      },
+      "chapeau": {
+        "displayName": "Chapeau",
+        "purpose": "Sous le titre d'accueil."
+      },
+      "paragraphe": {
+        "displayName": "Paragraphe",
+        "purpose": "Scènes et fin."
+      },
+      "intro": {
+        "displayName": "Intro coach",
+        "purpose": "Tête de la section coach."
+      },
+      "liste": {
+        "displayName": "Ligne de liste",
+        "purpose": "Liste des outils coach ; chapeau sous 960 px."
+      },
+      "aide": {
+        "displayName": "Aide",
+        "purpose": "Aides sous les champs, mentions."
+      },
+      "heure": {
+        "displayName": "Heure",
+        "purpose": "Heure des notifications."
+      },
+      "ecran-repos": {
+        "displayName": "ecran-repos",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-coach": {
+        "displayName": "ecran-coach",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-mini": {
+        "displayName": "ecran-mini",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-adresse": {
+        "displayName": "ecran-adresse",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-coach-petit": {
+        "displayName": "ecran-coach-petit",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-texte": {
+        "displayName": "ecran-texte",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-bulle": {
+        "displayName": "ecran-bulle",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-date": {
+        "displayName": "ecran-date",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-texte-mobile": {
+        "displayName": "ecran-texte-mobile",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-note": {
+        "displayName": "ecran-note",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-lbl": {
+        "displayName": "ecran-lbl",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-legende": {
+        "displayName": "ecran-legende",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      },
+      "ecran-jour": {
+        "displayName": "ecran-jour",
+        "purpose": "Écrans dessinés uniquement (téléphone, mini-cartes, cadre navigateur), à l'échelle d'une capture."
+      }
+    },
+    "shadows": [
+      {
+        "name": "notification",
+        "value": "0 2px 6px rgba(18,18,18,.06), 0 24px 46px -24px rgba(18,18,18,.4)",
+        "purpose": "Notifications de l'accueil."
+      },
+      {
+        "name": "telephone",
+        "value": "0 2px 4px rgba(11,11,12,.3), 0 34px 70px -24px rgba(11,11,12,.55)",
+        "purpose": "Coque du téléphone."
+      },
+      {
+        "name": "mini-carte",
+        "value": "0 18px 34px -20px rgba(18,18,18,.35)",
+        "purpose": "Mini-carte blanche dans les cartes du bandeau."
+      },
+      {
+        "name": "navigateur",
+        "value": "0 2px 6px rgba(18,18,18,.05), 0 40px 80px -40px rgba(18,18,18,.35)",
+        "purpose": "Cadre navigateur de l'espace coach."
+      },
+      {
+        "name": "onglet-actif",
+        "value": "0 1px 3px rgba(0,0,0,.12)",
+        "purpose": "Segment blanc actif sur piste grise."
+      },
+      {
+        "name": "verre",
+        "value": "inset 0 0 0 .6px rgba(255,255,255,.95), inset 0 1px 1px rgba(255,255,255,.9), 0 0 0 .5px rgba(18,18,18,.08), 0 10px 24px -12px rgba(18,18,18,.35); backdrop-filter: blur(16px) saturate(1.8)",
+        "purpose": "Matériau verre (Liquid Glass) des éléments flottants de l'app dessinée."
+      },
+      {
+        "name": "bouton-app",
+        "value": "inset 0 1px 0 rgba(255,255,255,.22), 0 6px 14px -8px rgba(18,18,18,.6)",
+        "purpose": "Reflet du haut de la capsule encre dessinée."
+      },
+      {
+        "name": "viseur",
+        "value": "0 18px 34px -18px rgba(18,18,18,.5)",
+        "purpose": "Viseur de la carte photo-calc."
+      },
+      {
+        "name": "focus",
+        "value": "outline: 2px solid #121212; outline-offset: 3px",
+        "purpose": "Anneau de focus clavier, partout."
+      }
+    ],
+    "motion": [
+      {
+        "name": "sortie",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Courbe unique de tous les glissements et entrées."
+      },
+      {
+        "name": "glissement-ecran",
+        "value": "0.8s",
+        "purpose": "Passage d'un écran du téléphone au suivant."
+      },
+      {
+        "name": "cadence-telephone",
+        "value": "3500ms",
+        "purpose": "Durée d'un écran, en continu ; pause au survol, au focus ou onglet caché."
+      },
+      {
+        "name": "entree-notification",
+        "value": "opacity/filter 0.7s, transform 0.9s",
+        "purpose": "Flou 10 px vers net, montée de 60 px."
+      },
+      {
+        "name": "entree-message",
+        "value": "opacity 0.45s, transform 0.55s",
+        "purpose": "Bulles de la discussion."
+      },
+      {
+        "name": "repli",
+        "value": "grid-template-rows 0.55s",
+        "purpose": "La série validée se replie, la suivante s'ouvre."
+      },
+      {
+        "name": "appui",
+        "value": "0.35s scale(.92)",
+        "purpose": "Appui simulé sur un bouton dessiné."
+      },
+      {
+        "name": "bandeau",
+        "value": "40px/s",
+        "purpose": "Défilement continu du bandeau ; pause au survol et au focus."
+      },
+      {
+        "name": "repos",
+        "value": "transform 0.6s",
+        "purpose": "La barre de repos en verre monte du bas."
+      },
+      {
+        "name": "calme",
+        "value": "prefers-reduced-motion: reduce | ?calme",
+        "purpose": "Tout figé à l'état final."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "520px"
+      },
+      {
+        "name": "tablette",
+        "value": "960px"
+      },
+      {
+        "name": "mur",
+        "value": "1180px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton",
+      "kind": "button",
+      "refersTo": "bouton",
+      "description": "Action principale, encre pleine.",
+      "html": "<button class=\"ds-bouton\">Rejoindre</button>",
+      "css": ".ds-bouton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:14px;border:0;background:#121212;color:#fff;font:700 16px \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:transform .3s cubic-bezier(.16,1,.3,1),background-color .2s}.ds-bouton:hover{background:#2A2A2A;transform:translateY(-1px)}.ds-bouton:focus-visible{outline:2px solid #121212;outline-offset:3px}"
+    },
+    {
+      "name": "Bouton clair",
+      "kind": "button",
+      "refersTo": "bouton-clair",
+      "description": "Action secondaire, contour filet.",
+      "html": "<button class=\"ds-bouton-clair\">Je suis coach</button>",
+      "css": ".ds-bouton-clair{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:14px;border:0;background:transparent;color:#121212;box-shadow:inset 0 0 0 1.5px #E3E3DE;font:700 16px \"Archivo\",system-ui,sans-serif;cursor:pointer;transition:box-shadow .2s}.ds-bouton-clair:hover{box-shadow:inset 0 0 0 1.5px #121212}.ds-bouton-clair:focus-visible{outline:2px solid #121212;outline-offset:3px}"
+    },
+    {
+      "name": "Champ code",
+      "kind": "input",
+      "refersTo": "champ-code",
+      "description": "Code du coach et Rejoindre : le contrôle principal.",
+      "html": "<div class=\"ds-code\"><label for=\"ds-c\">Code de ton coach</label><div class=\"ds-code-ligne\"><input id=\"ds-c\" placeholder=\"6 caractères\" maxlength=\"6\"><button class=\"ds-code-btn\">Rejoindre</button></div></div>",
+      "css": ".ds-code{display:flex;flex-direction:column;gap:8px;max-width:480px;font-family:\"Archivo\",system-ui,sans-serif}.ds-code label{font-weight:600;font-size:15px;color:#121212}.ds-code-ligne{display:flex;gap:8px;background:#fff;border:1.5px solid #E3E3DE;border-radius:18px;padding:6px;transition:border-color .2s}.ds-code-ligne:focus-within{border-color:#121212}.ds-code input{flex:1;min-width:0;border:0;background:transparent;color:#121212;font:800 22px \"Archivo\",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:0 12px;min-height:52px}.ds-code input:focus{outline:none}.ds-code input::placeholder{color:#6B6B66;letter-spacing:.12em;font-weight:600;font-size:18px}.ds-code-btn{min-height:52px;padding:0 24px;border-radius:14px;border:0;background:#121212;color:#fff;font:700 16px \"Archivo\",system-ui,sans-serif;cursor:pointer}.ds-code-btn:hover{background:#2A2A2A}"
+    },
+    {
+      "name": "Notification",
+      "kind": "card",
+      "refersTo": "notification",
+      "description": "Notification de l'app qui tombe dans l'accueil.",
+      "html": "<div class=\"ds-notif\"><span class=\"ds-pastille\"><svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg></span><b>Série validée</b><small>maintenant</small><span class=\"ds-d\">Exemple · 62,5 kg × 8</span></div>",
+      "css": ".ds-notif{width:420px;background:#fff;border-radius:24px;padding:16px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:center;box-shadow:0 2px 6px rgba(18,18,18,.06),0 24px 46px -24px rgba(18,18,18,.4);font-family:\"Archivo\",system-ui,sans-serif;color:#121212}.ds-pastille{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:#FF5B1F;color:#fff;display:grid;place-items:center}.ds-notif b{font-size:1.1rem}.ds-notif small{grid-row:1;grid-column:3;color:#4A4A47;font-size:.85rem}.ds-d{color:#4A4A47;font-size:.95rem}"
+    },
+    {
+      "name": "Téléphone",
+      "kind": "custom",
+      "refersTo": "telephone",
+      "description": "Coque noire et écran dessiné de l'app : la signature du système.",
+      "html": "<div class=\"ds-coque\"><div class=\"ds-vitre\"><div class=\"ds-page\"><b class=\"ds-h4\">Séance du jour</b><div class=\"ds-carton ds-actif\"><span class=\"ds-lbl\">Série 2 / 4</span><b>62,5 kg × 8</b><span class=\"ds-btn-app\">Valider la série</span></div><div class=\"ds-carton\"><span class=\"ds-puce\">Semaine 3/8</span></div></div></div></div>",
+      "css": ".ds-coque{width:272px;height:560px;border-radius:44px;padding:9px;background:#0B0B0C;box-shadow:0 2px 4px rgba(11,11,12,.3),0 34px 70px -24px rgba(11,11,12,.55)}.ds-vitre{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#FAFAF8}.ds-page{padding:30px 11px 0;display:flex;flex-direction:column;gap:7px;font:500 11px/1.35 \"Archivo\",system-ui,sans-serif;color:#121212}.ds-h4{font-size:18px;font-weight:800;letter-spacing:-.01em}.ds-carton{background:#fff;border:1px solid #E3E3DE;border-radius:13px;padding:9px 10px;display:flex;flex-direction:column;gap:5px}.ds-actif{border:1.5px solid #121212}.ds-lbl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5F5F5F}.ds-btn-app{background:linear-gradient(180deg,#2E2E2C,#121212);color:#fff;border-radius:99px;padding:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);text-align:center;font-weight:700}.ds-puce{align-self:flex-start;padding:3px 7px;border-radius:99px;font-size:9px;font-weight:700;background:#FFF0E9;color:#B83C0C}"
+    },
+    {
+      "name": "Carte du bandeau",
+      "kind": "card",
+      "refersTo": "carte-bandeau",
+      "description": "Une fonction de l'app : visuel pâle, mini-carte, titre.",
+      "html": "<div class=\"ds-atout\"><div class=\"ds-visuel\"><div class=\"ds-mini\"><b>Repos</b><span>1:30</span></div></div><h3>Le repos se lance seul.</h3></div>",
+      "css": ".ds-atout{width:300px;font-family:\"Archivo\",system-ui,sans-serif;color:#121212}.ds-visuel{height:360px;border-radius:28px;background:#FFF0E9;display:grid;place-items:center;padding:26px}.ds-mini{width:100%;background:#fff;border-radius:18px;padding:14px;display:flex;justify-content:space-between;box-shadow:0 18px 34px -20px rgba(18,18,18,.35);font-size:13px}.ds-atout h3{font-size:1.45rem;line-height:1.12;letter-spacing:-.02em;margin:20px 4px 0;font-weight:800}"
+    },
+    {
+      "name": "Cadre navigateur",
+      "kind": "custom",
+      "refersTo": "cadre-navigateur",
+      "description": "Fenêtre stylisée qui présente l'espace coach.",
+      "html": "<div class=\"ds-nav\"><div class=\"ds-barre\"><i></i><i></i><i></i><span>Espace coach</span></div><div class=\"ds-ec\"><div class=\"ds-menu\"><span class=\"ds-on\">Coachés</span><span>Agenda</span><span>Messages</span></div><div class=\"ds-main\"><b>Coachés</b></div></div></div>",
+      "css": ".ds-nav{border-radius:18px;border:1px solid #E3E3DE;background:#FAFAF8;box-shadow:0 2px 6px rgba(18,18,18,.05),0 40px 80px -40px rgba(18,18,18,.35);overflow:hidden;font-family:\"Archivo\",system-ui,sans-serif}.ds-barre{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid #E3E3DE;background:#fff}.ds-barre i{width:11px;height:11px;border-radius:50%;background:#DEDED8}.ds-barre span{margin-left:14px;flex:1;background:#EFEFEC;border-radius:8px;padding:5px 12px;font-size:12.5px;color:#5F5F5F}.ds-ec{display:flex;min-height:200px;font-size:13.5px}.ds-menu{width:160px;background:#121212;color:#A3A4AB;padding:18px 12px;display:flex;flex-direction:column;gap:3px;font-weight:600}.ds-menu span{padding:9px 10px;border-radius:9px}.ds-menu .ds-on{background:rgba(255,255,255,.1);color:#fff}.ds-main{flex:1;padding:22px}.ds-main b{font-size:24px;font-weight:800;letter-spacing:-.02em}"
+    },
+    {
+      "name": "Verre (barre d'onglets)",
+      "kind": "nav",
+      "refersTo": "onglets-verre",
+      "description": "Barre d'onglets flottante en Liquid Glass des écrans dessinés.",
+      "html": "<div class=\"ds-fond\"><div class=\"ds-onglets\"><span class=\"ds-on\">Séance</span><span>Calendrier</span><span>Messages</span><span>Moi</span></div></div>",
+      "css": ".ds-fond{position:relative;width:254px;height:90px;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#FFF0E9,#EDF0FF 60%,#EFEFEC)}.ds-onglets{position:absolute;left:9px;right:9px;bottom:9px;display:flex;justify-content:space-around;padding:5px 4px;border-radius:24px;background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset 0 1px 1px rgba(255,255,255,.9),0 0 0 .5px rgba(18,18,18,.08),0 10px 24px -12px rgba(18,18,18,.35);font:600 9px \"Archivo\",system-ui,sans-serif;color:#5F5F5F}.ds-onglets span{padding:4px 7px;border-radius:16px}.ds-onglets .ds-on{color:#B83C0C;background:rgba(18,18,18,.06)}"
+    },
+    {
+      "name": "Bouton de l'app",
+      "kind": "button",
+      "refersTo": "btn-app",
+      "description": "Bouton principal dessiné : capsule encre en dégradé.",
+      "html": "<span class=\"ds-btn-app\">Valider la série</span>",
+      "css": ".ds-btn-app{display:block;width:220px;background:linear-gradient(180deg,#2E2E2C,#121212);color:#fff;border-radius:99px;padding:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 14px -8px rgba(18,18,18,.6);text-align:center;font:700 11px \"Archivo\",system-ui,sans-serif}"
+    },
+    {
+      "name": "Carte photo-calc",
+      "kind": "card",
+      "refersTo": "photo-calc",
+      "description": "Viseur photo de l'assiette et résultat calories / protéines.",
+      "html": "<div class=\"ds-photo\"><div class=\"ds-viseur\"><span class=\"ds-assiette\"></span><i class=\"ds-c1\"></i><i class=\"ds-c2\"></i><i class=\"ds-c3\"></i><i class=\"ds-c4\"></i><span class=\"ds-declic\"></span></div><div class=\"ds-resultat\"><span><b>605</b> kcal</span><span class=\"ds-prot\"><b>40 g</b> protéines</span></div></div>",
+      "css": ".ds-photo{width:300px;height:360px;border-radius:28px;background:#ECE7DD;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:\"Archivo\",system-ui,sans-serif;color:#121212}.ds-viseur{position:relative;width:200px;height:200px;border-radius:26px;background:#1B1B1A;display:grid;place-items:center;box-shadow:0 18px 34px -18px rgba(18,18,18,.5)}.ds-assiette{width:150px;height:150px;border-radius:50%;background:#E9E5DC}.ds-viseur i{position:absolute;width:22px;height:22px;border:3px solid #fff;border-radius:3px}.ds-c1{top:14px;left:14px;border-right:0!important;border-bottom:0!important;border-top-left-radius:9px!important}.ds-c2{top:14px;right:14px;border-left:0!important;border-bottom:0!important;border-top-right-radius:9px!important}.ds-c3{bottom:14px;left:14px;border-right:0!important;border-top:0!important;border-bottom-left-radius:9px!important}.ds-c4{bottom:14px;right:14px;border-left:0!important;border-top:0!important;border-bottom-right-radius:9px!important}.ds-declic{position:absolute;bottom:-18px;left:50%;margin-left:-18px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.35),0 6px 14px -6px rgba(0,0,0,.4)}.ds-resultat{margin-top:16px;display:flex;gap:8px}.ds-resultat span{background:#fff;border-radius:99px;padding:7px 13px;font-size:14px;box-shadow:0 8px 18px -12px rgba(18,18,18,.45)}.ds-resultat b{font-weight:800}.ds-resultat .ds-prot{background:#121212;color:#fff}"
+    }
+  ],
+  "narrative": {
+    "northStar": "L'app en marche",
+    "overview": "Le site ne décrit pas CoachPlanning, il le montre qui tourne : un téléphone noir dont les écrans glissent seuls, un espace coach dans un cadre de navigateur juste après l'accueil (le site s'adresse d'abord aux coachs), une série qui se valide en deux gestes. Tout le reste se tait. Le monde est celui de l'app en clair, « Studio » : papier chaud presque blanc, surfaces blanches cernées d'un filet, encre presque noire, et deux couleurs qui ont chacune un sens précis.\n\nLa densité est faible : grands titres serrés en Archivo 800, peu de mots (tutoiement, français), beaucoup d'air entre les sections (110 px). La preuve est l'interface elle-même, dessinée en HTML à ses vraies proportions ; aucune photo, aucun chiffre ni avis inventé. Le site refuse le cliché salle de sport (fond noir, néon, corps musclés).\n\nL'app Expo porte le même système (`app/src/theme.ts`) avec un second thème, « Volt », pour le mode sombre : fond #101113, cartes #18191C, encre #F4F4F1, et le citron #D4FF3A à la place de l'orange. Volt reste propre à l'app ; le site est en Studio uniquement. Les deux thèmes partagent un matériau « verre » (Liquid Glass d'iOS 26) pour ce qui flotte au-dessus du contenu de l'app.",
+    "keyCharacteristics": [
+      "Fond clair chaud, surfaces blanches, filets fins ; une seule bande encre, à la fin.",
+      "Orange = ce qui est en cours ; bleu = ce qui se fait avec le coach.",
+      "Archivo variable 400 à 800, une seule famille, auto-hébergée.",
+      "L'app dessinée à l'échelle comme seule preuve, avec son verre flottant.",
+      "Mouvement long, doux et continu ; figé en mouvement réduit."
+    ],
+    "rules": [
+      {
+        "name": "La règle du sens",
+        "body": "L'orange signifie « en cours », le bleu « avec le coach ». Une couleur qui ne dit rien de l'état n'a pas le droit d'être orange ou bleue.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle de la bande unique",
+        "body": "Une seule surface encre pleine par page : le slogan final (avec son mot en orange #FF5B1F). Le reste est clair.",
+        "section": "colors"
+      },
+      {
+        "name": "La règle d'une famille",
+        "body": "Archivo partout, y compris dans les écrans dessinés. Pas de seconde police, pas de police système pour les titres.",
+        "section": "typography"
+      },
+      {
+        "name": "La règle de l'objet posé",
+        "body": "Seul ce qui figure l'app porte une ombre. Les boutons du site, les cartes de texte et les sections restent plats.",
+        "section": "elevation"
+      },
+      {
+        "name": "La règle du verre",
+        "body": "Le verre ne sert qu'à ce qui flotte au-dessus du contenu dans les écrans de l'app (barre d'onglets, saisie, barre de repos). Jamais sur une surface de page.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do réserver l'orange #FF5B1F à ce qui est en cours et le bleu #3B5BFF aux séances avec le coach ; sur fond clair, écrire l'orange en #B83C0C.",
+      "Do montrer l'app dessinée en HTML à l'échelle plutôt qu'une capture ou une photo.",
+      "Do animer en glissements longs : `cubic-bezier(.16,1,.3,1)`, 0,8 s pour un écran, 0,45–0,9 s pour une entrée.",
+      "Do laisser le mouvement continu, sans bouton pause : le téléphone et le bandeau s'arrêtent au survol et au focus, et tout se fige avec `prefers-reduced-motion` ou `?calme` dans l'adresse (état final affiché).",
+      "Do appliquer le principe « le coach accompagne, il ne surveille pas » au contenu : dire ce que le coach voit (séances, objectifs atteints, poids, messages) et ce qu'il ne voit jamais (le détail des repas), sans ton de contrôle.",
+      "Do réserver le verre aux éléments flottants des écrans de l'app ; les boutons principaux de l'app sont des capsules encre.",
+      "Do marquer chaque chiffre d'exemple comme tel ; `[À COMPLÉTER]` plutôt qu'un avis, un tarif ou un nom inventé."
+    ],
+    "donts": [
+      "Don't utiliser le cliché salle de sport : fond noir, néon, photos de corps musclés.",
+      "Don't ajouter une deuxième bande encre pleine ni un fond sombre de section sur le site ; Volt reste le thème sombre de l'app.",
+      "Don't faire clignoter quoi que ce soit ; seul l'indicateur « en train d'écrire » pulse, et il s'arrête en mouvement réduit.",
+      "Don't mettre une ombre sur un bouton du site, une carte de texte ou une section.",
+      "Don't poser du verre sur une surface de page (en-tête, section, carte du bandeau)."
+    ]
+  }
+}
